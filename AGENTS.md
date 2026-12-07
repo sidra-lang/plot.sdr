@@ -4,13 +4,13 @@ Zero-dependency Grammar of Graphics (`ggplot2` + `patchwork`) visualization libr
 
 ## Branch, Worktree & Pull Request Workflow (No Direct Push to `main`)
 
-`main` is protected on GitHub and gated by `Test (linux-x86_64)` and `Test (darwin-arm64)`.
+`main` is protected on GitHub and gated by `Test (linux-x86_64)`. `Test (darwin-arm64)` runs automatically on `push` to `main`, `workflow_dispatch`, PRs touching `native/*.m` or `sidra.toml`, or PRs labeled `run-macos`.
 
 1. **Never edit or commit directly on `main` in `~/code/plot.sdr`**:
    - Keep `~/code/plot.sdr` strictly on clean `main` (`git pull --ff-only`).
    - Always open an isolated `git worktree` on a feature/fix branch (`git -C ~/code/plot.sdr worktree add -b <type>/<topic> <workspace>/plot-wt origin/main`).
 2. **Open a Pull Request & wait for CI before merging**:
-   - Push your branch (`git push -u origin <branch>`), open a PR via `gh pr create`, and merge only after both `Test (linux-x86_64)` and `Test (darwin-arm64)` pass.
+   - Push your branch (`git push -u origin <branch>`), open a PR via `gh pr create`, and merge only after `Test (linux-x86_64)` (and `Test (darwin-arm64)` when triggered) passes.
    - Do not self-merge breaking public API changes without user review.
 
 ## Architecture & Invariants
