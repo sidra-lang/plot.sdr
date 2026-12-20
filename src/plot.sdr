@@ -96,15 +96,15 @@ use plot.png.{sceneSavePng, sceneSavePngScale}
 // ---- Entry Points (Style A & Style B) ----
 
 /// Style A entry point: `ggplot(src, aes([x("a"), y("b")])) + geomPoint([]) + ...`
-pub verified def ggplot(src, a): forall d. (PlotSource d) => (d, PlotPart) -> Plot =
+pub verified def (PlotSource d) => ggplot(src: d, a: PlotPart): Plot =
     applyPlotParts(SinglePlot(makePlotSpec(toPlotTable(src), emptyAes())), [a])
 
 /// Style A without initial aesthetics: `ggplotData(src) + aes([...]) + ...`
-pub verified def ggplotData(src): forall d. (PlotSource d) => d -> Plot =
+pub verified def (PlotSource d) => ggplotData(src: d): Plot =
     SinglePlot(makePlotSpec(toPlotTable(src), emptyAes()))
 
 /// Style B declarative list entry point: `plot(src, [aes([...]), geomLine([...]), themeMinimal()])`
-pub verified def plot(src, parts): forall d. (PlotSource d) => (d, List PlotPart) -> Plot =
+pub verified def (PlotSource d) => plot(src: d, parts: List PlotPart): Plot =
     applyPlotParts(SinglePlot(makePlotSpec(toPlotTable(src), emptyAes())), parts)
 
 // ---- Patchwork Composition Helpers (plus `|` and `/`) ----
@@ -200,7 +200,7 @@ pub verified def arrowHead(len: Float): GeomOpt = OptArrowHead(len)
 pub verified def upDownColors(upHex: String, downHex: String): GeomOpt = OptUpDownColors(hex(upHex), hex(downHex))
 pub verified def onSecY(): GeomOpt = OptSecY(true)
 pub verified def layerAes(attrs: List AesAttr): GeomOpt = OptAes(attrs)
-pub verified def layerData(src): forall d. (PlotSource d) => d -> GeomOpt = OptData(toPlotTable(src))
+pub verified def (PlotSource d) => layerData(src: d): GeomOpt = OptData(toPlotTable(src))
 
 // ---- Geoms ----
 
