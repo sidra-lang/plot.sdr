@@ -485,19 +485,19 @@ pub concept PlotSource d {
     def toPlotTable(src: d): PlotTable
 }
 
-pub instance PlotSource PlotTable {
+instance PlotSource PlotTable {
     def toPlotTable(t) = t
 }
 
-pub instance PlotSource (MutArray Float) {
+instance PlotSource (MutArray Float) {
     def toPlotTable(arr) = seriesTable(arr)
 }
 
-pub instance PlotSource (List Float) {
+instance PlotSource (List Float) {
     def toPlotTable(xs) = seriesTable(floatArrayFromList(xs))
 }
 
-pub instance PlotSource (MutArray Float, MutArray Float) {
+instance PlotSource (MutArray Float, MutArray Float) {
     def toPlotTable(pair) = {
         let (xs, ys) = pair;
         xyArrays(xs, ys)
@@ -535,7 +535,7 @@ pub verified def floatPairsTable(ps: List (Float, Float)): PlotTable = {
     xyArrays(xs, ys)
 }
 
-pub instance PlotSource (List (Float, Float)) {
+instance PlotSource (List (Float, Float)) {
     def toPlotTable(ps) = floatPairsTable(ps)
 }
 
@@ -570,6 +570,6 @@ pub verified def strFloatPairsTable(ps: List (String, Float)): PlotTable = {
     tableFromCols([ColStr("x", xs), ColFloat("y", ys)])
 }
 
-pub instance PlotSource (List (String, Float)) {
+instance PlotSource (List (String, Float)) {
     def toPlotTable(ps) = strFloatPairsTable(ps)
 }

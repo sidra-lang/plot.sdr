@@ -806,11 +806,11 @@ pub verified def applyPlotParts(p: Plot, parts: List PlotPart): Plot = match par
 
 // ---- Native R ggplot2 (`+`) and patchwork (`|`, `/`) Operators ----
 
-pub instance Add Plot PlotPart Plot {
+instance Add Plot PlotPart Plot {
     def (+)(p, part) = addPlotPart(p, part)
 }
 
-pub instance BitOr Plot {
+instance BitOr Plot {
     def (|)(a, b) = match a {
         HStack { plots, weights: None, collectGuides, title: None, subtitle: None, caption: None } -> HStack {
             plots: listAppend(plots, [b]), weights: None, collectGuides: collectGuides,
@@ -823,7 +823,7 @@ pub instance BitOr Plot {
     }
 }
 
-pub instance Div Plot Plot Plot {
+instance Div Plot Plot Plot {
     def (/)(a, b) = match a {
         VStack { plots, weights: None, collectGuides, title: None, subtitle: None, caption: None } -> VStack {
             plots: listAppend(plots, [b]), weights: None, collectGuides: collectGuides,
