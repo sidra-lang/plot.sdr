@@ -24,7 +24,7 @@ let p = ggplot(tbl, aes([x("date"), y("nav"), color("asset")]))
 
 let dashboard = vstackHeights([hstackWidths([pBox, pHeat], [1.1, 1.0]), pHist], [1.15, 0.95])
     + collectGuides()
-    + plotAnnotation("Research Dashboard", "", "plot.sdr v0.1")
+    + plotAnnotation("Research Dashboard", "", "plot.sdr v0.2")
     + themeDark();
 
 saveSvg(dashboard, 1080, 760, "dashboard.svg")?;
@@ -43,7 +43,7 @@ let p = plot(tbl, [
 ]);
 ```
 
-## Features (v0.1)
+## Features (v0.2)
 
 - **Zero External Package Dependencies**: Pure-Sidra `PlotTable` / `PlotCol` (`ColFloat`, `ColInt`, `ColStr`, `ColBool`, `ColTime`) + open `concept PlotSource` with built-in instances for `PlotTable`, `MutArray Float`, `List Float`, `(MutArray Float, MutArray Float)`, `List (Float, Float)`, and `List (String, Float)`. Works on `native`, `wasm32`, and `ios`.
 - **31 Geoms & Annotations**:
