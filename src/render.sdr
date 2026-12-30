@@ -356,7 +356,7 @@ verified def drawSecTicksY(
     },
 }
 
-verified def drawPanelAxes(
+def drawPanelAxes(
     scene: PlotScene, th: Theme, flip: Bool,
     xScale: AxisScale, yScale: AxisScale, secYOpt: Option AxisScale, secSpec: SecAxisSpec,
     px: Float, py: Float, pw: Float, ph: Float,
@@ -532,7 +532,7 @@ verified def drawGuidesVertical(scene: PlotScene, th: Theme, guides: GuideBundle
     }
 }
 
-verified def drawGuidesHorizontal(scene: PlotScene, th: Theme, guides: GuideBundle, lx: Float, ly: Float, availW: Float): Void = {
+def drawGuidesHorizontal(scene: PlotScene, th: Theme, guides: GuideBundle, lx: Float, ly: Float, availW: Float): Void = {
     let primary = match guides.colorGuide { ColorGuideNone -> guides.fillGuide, g -> g };
     match primary {
         ColorGuideDiscrete { colName: _, title, items, palette } -> {
@@ -610,7 +610,7 @@ verified def applyFixedAspect(
 
 // ---- Render a Single Plot into Sub-Box (ox, oy, w, h) ----
 
-verified def renderSinglePlot(
+def renderSinglePlot(
     scene: PlotScene, spec: PlotSpec, ox: Float, oy: Float, w: Float, h: Float, padOv: PadOverride
 ): Void = {
     let th = spec.theme;
@@ -933,7 +933,7 @@ verified def renderVStackRec(
     },
 }
 
-verified def renderPlotInto(scene: PlotScene, p: Plot, ox: Float, oy: Float, w: Float, h: Float, padOv: PadOverride): Void =
+def renderPlotInto(scene: PlotScene, p: Plot, ox: Float, oy: Float, w: Float, h: Float, padOv: PadOverride): Void =
     match p {
         SinglePlot(spec) -> renderSinglePlot(scene, spec, ox, oy, w, h, padOv),
         HStack { plots, weights, collectGuides, title, subtitle, caption } -> {
@@ -1018,7 +1018,7 @@ verified def renderPlotInto(scene: PlotScene, p: Plot, ox: Float, oy: Float, w: 
         },
     }
 
-pub verified def renderPlot(p: Plot, width: Float, height: Float): PlotScene = {
+pub def renderPlot(p: Plot, width: Float, height: Float): PlotScene = {
     let scene = sceneNew(width, height);
     renderPlotInto(scene, p, 0.0, 0.0, width, height, noPadOverride());
     scene

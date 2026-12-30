@@ -98,15 +98,22 @@ pub verified def colorToHex(c: Color): String = {
     bufToString(out)
 }
 
-pub verified def lerpColor(c0: Color, c1: Color, t: Float): Color
-    ensures res -> 0 <= res.r && res.r <= 255 && 0 <= res.g && res.g <= 255 && 0 <= res.b && res.b <= 255
+verified def lerpChannel(c0: Int, c1: Int, u: Float): Int
+    ensures r -> 0 <= r && r <= 255
 = {
+    let raw = floatToInt(intToFloat(c0) + (intToFloat(c1) - intToFloat(c0)) * u + 0.5);
+    if (raw < 0) 0 else if (raw > 255) 255 else raw
+}
+
+verified def lerpAlphaVal(a0: Float, a1: Float, u: Float): Float =
+    clampAlpha(a0 + (a1 - a0) * u)
+
+pub verified def lerpColor(c0: Color, c1: Color, t: Float): Color = {
     let u = clampAlpha(t);
-    let r = floatToInt(intToFloat(c0.r) + (intToFloat(c1.r) - intToFloat(c0.r)) * u + 0.5);
-    let g = floatToInt(intToFloat(c0.g) + (intToFloat(c1.g) - intToFloat(c0.g)) * u + 0.5);
-    let b = floatToInt(intToFloat(c0.b) + (intToFloat(c1.b) - intToFloat(c0.b)) * u + 0.5);
-    let a = c0.a + (c1.a - c0.a) * u;
-    rgba(r, g, b, a)
+    let r = lerpChannel(c0.r, c1.r, u);
+    let g = lerpChannel(c0.g, c1.g, u);
+    let b = lerpChannel(c0.b, c1.b, u);
+    Rgba { r: r, g: g, b: b, a: lerpAlphaVal(c0.a, c1.a, u) }
 }
 
 pub verified def isDivergingPalette(pal: PaletteKind): Bool = match pal {

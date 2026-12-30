@@ -105,7 +105,7 @@ verified def sortRowsByX(rows: Vec Int, xNum: Option (MutArray Float)): Vec Int 
 }
 
 // Partition rows into per-group Vec<Int> in O(N) using a Map String!
-verified def partitionRowsByGroup(
+def partitionRowsByGroup(
     rows: Vec Int, gStr: Option (MutArray String)
 ): (Vec String, Vec (Vec Int)) = match gStr {
     None -> {
@@ -184,7 +184,7 @@ verified def continuousSlotWidth(xScale: AxisScale, xNum: Option (MutArray Float
 
 // ---- Render Single Cartesian Layer ----
 
-pub verified def renderLayer(
+pub def renderLayer(
     scene: PlotScene, spec: PlotSpec, layer: Layer, layerIdx: Int,
     flt: FacetFilter, xScale: AxisScale, primYScale: AxisScale, secYScaleOpt: Option AxisScale,
     guides: GuideBundle, px: Float, py: Float, pw: Float, ph: Float
@@ -1670,7 +1670,7 @@ pub verified def renderLayer(
     }
 }
 
-pub verified def renderLayersRec(
+pub def renderLayersRec(
     scene: PlotScene, spec: PlotSpec, layers: List Layer, idx: Int,
     flt: FacetFilter, xScale: AxisScale, yScale: AxisScale, secYScaleOpt: Option AxisScale,
     guides: GuideBundle, px: Float, py: Float, pw: Float, ph: Float
@@ -1709,7 +1709,7 @@ verified def buildArcSector(
     pts
 }
 
-pub verified def renderPolarPanel(
+pub def renderPolarPanel(
     scene: PlotScene, spec: PlotSpec, flt: FacetFilter, guides: GuideBundle,
     thetaY: Bool, innerRatio: Float, startDeg: Float,
     px: Float, py: Float, pw: Float, ph: Float

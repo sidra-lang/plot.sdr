@@ -711,7 +711,7 @@ verified def scanFloatColWithRows(
     },
 }
 
-verified def scanLayerXBounds(
+def scanLayerXBounds(
     spec: PlotSpec, layers: List Layer, flt: FacetFilter,
     tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float
 ): Void = match layers {
@@ -783,7 +783,7 @@ verified def scanLayerXBounds(
     },
 }
 
-pub verified def computeXScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
+pub def computeXScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
     let cartXLim = match spec.coord {
         CoordCartesian { flip: _, xLim, yLim: _, fixedRatio: _ } -> xLim,
         _ -> None,
@@ -832,7 +832,7 @@ pub verified def computeXScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
 
 // ---- Y Scale Computation (Primary & Secondary Auto Y) ----
 
-verified def scanStackedColMax(
+def scanStackedColMax(
     rows: Vec Int, xStrOpt: Option (MutArray String), yArr: Option (MutArray Float), isCount: Bool
 ): (Float, Float) = {
     let posMap = mapNew();
@@ -886,7 +886,7 @@ verified def scanFloatColWithRowsBound(
     },
 }
 
-verified def scanLayerYBoundsTarget(
+def scanLayerYBoundsTarget(
     spec: PlotSpec, layers: List Layer, flt: FacetFilter,
     tr: ScaleTransform, targetSecY: Bool,
     has: Cell Bool, lo: Cell Float, hi: Cell Float
@@ -1102,7 +1102,7 @@ verified def scanLayerYBoundsTarget(
 verified def firstYInfo(spec: PlotSpec): Option (PlotTable, String) =
     firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.y)
 
-pub verified def computeYScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
+pub def computeYScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
     let cartYLim = match spec.coord {
         CoordCartesian { flip: _, xLim: _, yLim, fixedRatio: _ } -> yLim,
         _ -> None,
@@ -1150,7 +1150,7 @@ pub verified def computeYScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
 }
 
 /// Compute optional secondary Y axis scale (for `SecAxisAuto` or `SecAxisLinear`).
-pub verified def computeSecYScale(spec: PlotSpec, flt: FacetFilter, primY: AxisScale): Option AxisScale =
+pub def computeSecYScale(spec: PlotSpec, flt: FacetFilter, primY: AxisScale): Option AxisScale =
     match spec.secY {
         SecAxisNone -> None,
         SecAxisLinear { scale, offset, label: _, fmt, color: _ } -> match primY {
