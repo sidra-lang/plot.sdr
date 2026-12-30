@@ -4,7 +4,7 @@
 
 use std.option.{Option, Some, None}
 use std.str.{strStartsWith}
-use std.list.{listLen, listNth}
+use std.control.{len, lookup}
 use std.buf.{bufNew, bufPushByte, bufToString}
 
 pub data Color {
@@ -270,12 +270,12 @@ pub verified def pickDiscreteColorNamed(pal: PaletteKind, label: String, idx: In
         None -> paletteOkabeIto(idx),
     },
     PalCustomList(cs) -> {
-        let n = listLen(cs);
+        let n = len(cs);
         if (n <= 0) paletteOkabeIto(idx)
         else {
             let k = idx % n;
             let i = if (k < 0) k + n else k;
-            match listNth(cs, i) { Some(c) -> c, None -> paletteOkabeIto(idx) }
+            match lookup(cs, i) { Some(c) -> c, None -> paletteOkabeIto(idx) }
         }
     },
     PalGradient(c0, c1) -> lerpColor(c0, c1, intToFloat(idx % 6) / 5.0),

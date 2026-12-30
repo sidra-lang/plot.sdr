@@ -4,7 +4,7 @@
 // and secondary Y axis scaling.
 
 use std.option.{Option, Some, None}
-use std.list.{listLen}
+use std.control.len
 use std.vec.{Vec, vecNew, vecPush, vecLen, vecGetOr, vecToList}
 use std.map.{mapNew, mapGet, mapInsert, mapContains}
 use std.math.{abs, floor, ceil}
