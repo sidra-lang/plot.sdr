@@ -208,7 +208,12 @@ pub data HistBin {
     },
 }
 
-pub verified def computeHistogramBounds(
+verified def histBinIdx(v: Float, mn: Float, width: Float, cLen: Int): Int
+    requires cLen > 0
+    ensures r -> 0 <= r && r < cLen
+= clampRange(floatToInt(floor((v - mn) / width)), 0, cLen - 1)
+
+pub def computeHistogramBounds(
     vals: MutArray Float, n: Int, numBins: Int, density: Bool,
     optLo: Option Float, optHi: Option Float
 ): Vec HistBin = {
@@ -259,7 +264,7 @@ pub verified def computeHistogramBounds(
             if (isFinite(v)) {
                 let cLen = arrayLen(counts);
                 if (cLen > 0) {
-                    let idx = clampRange(floatToInt(floor((v - mn) / width)), 0, cLen - 1);
+                    let idx = histBinIdx(v, mn, width, cLen);
                     arraySet(counts, idx, arrayGet(counts, idx) + 1)
                 } else ()
             } else ();
@@ -492,8 +497,16 @@ pub verified def computeOlsCurve(xs: MutArray Float, ys: MutArray Float, n: Int,
     }
 }
 
+verified def loessTricubeWeight(dx: Float, hSafe: Float): Float = {
+    let u = abs(dx) / hSafe;
+    if (u < 1.0) {
+        let tmp = 1.0 - u * u * u;
+        tmp * tmp * tmp
+    } else 0.0
+}
+
 /// Tricube-weighted local linear regression (LOESS) + approximate 95% confidence band.
-pub verified def computeLoessCurve(xs: MutArray Float, ys: MutArray Float, n: Int, span: Float, nGrid: Int): Vec SmoothPoint = {
+pub def computeLoessCurve(xs: MutArray Float, ys: MutArray Float, n: Int, span: Float, nGrid: Int): Vec SmoothPoint = {
     let lx = arrayLen(xs);
     let ly = arrayLen(ys);
     let minLen = if (lx < ly) lx else ly;
@@ -599,10 +612,8 @@ pub verified def computeLoessCurve(xs: MutArray Float, ys: MutArray Float, n: In
                 {
                     let idx = cellGet(j2);
                     let dx = arrayGet(sx, idx) - x0;
-                    let u = abs(dx) / hSafe;
-                    if (u < 1.0) {
-                        let tmp = 1.0 - u * u * u;
-                        let w = tmp * tmp * tmp;
+                    let w = loessTricubeWeight(dx, hSafe);
+                    if (w > 0.0) {
                         let yv = arrayGet(sy, idx);
                         cellSet(sw, cellGet(sw) + w);
                         cellSet(sw2, cellGet(sw2) + w * w);
@@ -630,10 +641,8 @@ pub verified def computeLoessCurve(xs: MutArray Float, ys: MutArray Float, n: In
                     {
                         let idx = cellGet(j3);
                         let dx = arrayGet(sx, idx) - x0;
-                        let u = abs(dx) / hSafe;
-                        if (u < 1.0) {
-                            let tmp = 1.0 - u * u * u;
-                            let w = tmp * tmp * tmp;
+                        let w = loessTricubeWeight(dx, hSafe);
+                        if (w > 0.0) {
                             let res = arrayGet(sy, idx) - (a0 + a1 * dx);
                             cellSet(wRss, cellGet(wRss) + w * res * res)
                         } else ();
@@ -904,7 +913,12 @@ pub data QqPoint {
     },
 }
 
-verified def qqFromSorted(sorted: MutArray Float, m0: Int): Vec QqPoint = {
+verified def qqPointAt(k: Int, mf: Float, sample: Float): QqPoint = {
+    let p = (intToFloat(k) + 0.5) / mf;
+    MkQqPt { theoretical: normInvCdf(p), sample: sample }
+}
+
+def qqFromSorted(sorted: MutArray Float, m0: Int): Vec QqPoint = {
     let out = vecNew();
     let m = clampBound(m0, arrayLen(sorted));
     if (m <= 0) out
@@ -916,15 +930,14 @@ verified def qqFromSorted(sorted: MutArray Float, m0: Int): Vec QqPoint = {
             decreases m - cellGet(i)
         {
             let k = cellGet(i);
-            let p = (intToFloat(k) + 0.5) / mf;
-            vecPush(out, MkQqPt { theoretical: normInvCdf(p), sample: arrayGet(sorted, k) });
+            vecPush(out, qqPointAt(k, mf, arrayGet(sorted, k)));
             cellSet(i, k + 1)
         };
         out
     }
 }
 
-pub verified def computeQq(vals: MutArray Float, n: Int): Vec QqPoint = {
+pub def computeQq(vals: MutArray Float, n: Int): Vec QqPoint = {
     let (sorted, m) = collectSortedFinite(vals, n);
     qqFromSorted(sorted, m)
 }

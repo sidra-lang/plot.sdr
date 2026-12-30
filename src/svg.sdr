@@ -102,7 +102,7 @@ verified def anchorStr(a: TextAnchor): String = match a {
     AnchorEnd -> "end",
 }
 
-pub verified def sceneToSvg(scene: PlotScene): String = {
+pub def sceneToSvg(scene: PlotScene): String = {
     let defs = bufNew();
     let body = bufNew();
     let clipSeq = cellNew(0);

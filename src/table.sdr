@@ -2,7 +2,7 @@
 // Pure Sidra — works identically on native, wasm32, and iOS without DuckDB or C deps.
 
 use std.option.{Option, Some, None}
-use std.list.{listLen}
+use std.control.len
 use std.str.{intToStr, i64ToStr, boolToStr}
 use std.math.{floor, abs}
 
@@ -118,7 +118,7 @@ verified def fillFloatList(arr: MutArray Float, xs: List Float): Void = {
 }
 
 pub verified def floatArrayFromList(xs: List Float): MutArray Float = {
-    let n = listLen(xs);
+    let n = len(xs);
     let arr = arrayNew(n, 0.0);
     fillFloatList(arr, xs);
     arr
@@ -182,21 +182,21 @@ pub verified def colFloatList(name: String, xs: List Float): PlotCol =
     ColFloat(name, floatArrayFromList(xs))
 
 pub verified def colIntList(name: String, xs: List Int): PlotCol = {
-    let n = listLen(xs);
+    let n = len(xs);
     let arr = arrayNew(n, intToI64(0));
     fillIntList(arr, xs);
     ColInt(name, arr)
 }
 
 pub verified def colStrList(name: String, xs: List String): PlotCol = {
-    let n = listLen(xs);
+    let n = len(xs);
     let arr = arrayNew(n, "");
     fillStrList(arr, xs);
     ColStr(name, arr)
 }
 
 pub verified def colBoolList(name: String, xs: List Bool): PlotCol = {
-    let n = listLen(xs);
+    let n = len(xs);
     let arr = arrayNew(n, false);
     fillBoolList(arr, xs);
     ColBool(name, arr)
@@ -528,7 +528,7 @@ verified def splitFloatPairs(ps: List (Float, Float), xs: MutArray Float, ys: Mu
 }
 
 pub verified def floatPairsTable(ps: List (Float, Float)): PlotTable = {
-    let n = listLen(ps);
+    let n = len(ps);
     let xs = arrayNew(n, 0.0);
     let ys = arrayNew(n, 0.0);
     splitFloatPairs(ps, xs, ys);
@@ -563,7 +563,7 @@ verified def splitStrFloatPairs(ps: List (String, Float), xs: MutArray String, y
 }
 
 pub verified def strFloatPairsTable(ps: List (String, Float)): PlotTable = {
-    let n = listLen(ps);
+    let n = len(ps);
     let xs = arrayNew(n, "");
     let ys = arrayNew(n, 0.0);
     splitStrFloatPairs(ps, xs, ys);

@@ -396,10 +396,10 @@ pub verified def withTheme(th: Theme): PlotPart = PartTheme(th)
 
 // ---- Rendering & Export (Scene IR + SVG + PNG) ----
 
-pub verified def toScene(p: Plot, width: Int, height: Int): PlotScene =
+pub def toScene(p: Plot, width: Int, height: Int): PlotScene =
     renderPlot(p, intToFloat(width), intToFloat(height))
 
-pub verified def toSvg(p: Plot, width: Int, height: Int): String =
+pub def toSvg(p: Plot, width: Int, height: Int): String =
     sceneToSvg(toScene(p, width, height))
 
 pub def saveSvg(p: Plot, width: Int, height: Int, path: String): Result Void String =
