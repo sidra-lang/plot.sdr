@@ -24,68 +24,68 @@ pub verified def isFinite(x: Float): Bool = !isNan(x) && ((x - x) == 0.0)
 
 /// Typed column inside a `PlotTable`.
 pub data PlotCol {
-    /// 64-bit floating-point column (NaN represents missing).
-    ColFloat(String, MutArray Float),
-    /// 64-bit signed integer column.
-    ColInt(String, MutArray Int64),
-    /// UTF-8 categorical / text column.
-    ColStr(String, MutArray String),
-    /// Boolean flag column.
-    ColBool(String, MutArray Bool),
-    /// Unix epoch timestamp in seconds (UTC, supports fractional seconds).
-    ColTime(String, MutArray Float),
+  /// 64-bit floating-point column (NaN represents missing).
+  ColFloat(String, MutArray Float),
+  /// 64-bit signed integer column.
+  ColInt(String, MutArray Int64),
+  /// UTF-8 categorical / text column.
+  ColStr(String, MutArray String),
+  /// Boolean flag column.
+  ColBool(String, MutArray Bool),
+  /// Unix epoch timestamp in seconds (UTC, supports fractional seconds).
+  ColTime(String, MutArray Float),
 }
 
 /// Lightweight zero-dependency columnar table for `plot.sdr`.
 pub data PlotTable {
-    MkPlotTable {
-        numRows: Int,
-        cols: List PlotCol,
-    },
+  MkPlotTable {
+    numRows: Int,
+    cols: List PlotCol,
+  },
 }
 
 /// Return the column's name.
 pub verified def plotColName(c: PlotCol): String = match c {
-    ColFloat(n, _) -> n,
-    ColInt(n, _) -> n,
-    ColStr(n, _) -> n,
-    ColBool(n, _) -> n,
-    ColTime(n, _) -> n,
+  ColFloat(n, _) -> n,
+  ColInt(n, _) -> n,
+  ColStr(n, _) -> n,
+  ColBool(n, _) -> n,
+  ColTime(n, _) -> n,
 }
 
 /// Return the column's element count.
 pub verified def plotColLen(c: PlotCol): Int = match c {
-    ColFloat(_, a) -> arrayLen(a),
-    ColInt(_, a) -> arrayLen(a),
-    ColStr(_, a) -> arrayLen(a),
-    ColBool(_, a) -> arrayLen(a),
-    ColTime(_, a) -> arrayLen(a),
+  ColFloat(_, a) -> arrayLen(a),
+  ColInt(_, a) -> arrayLen(a),
+  ColStr(_, a) -> arrayLen(a),
+  ColBool(_, a) -> arrayLen(a),
+  ColTime(_, a) -> arrayLen(a),
 }
 
 /// Construct an empty `PlotTable`.
 pub verified def emptyTable(): PlotTable
-    ensures res -> res.numRows == 0
+  ensures res -> res.numRows == 0
 = MkPlotTable { numRows: 0, cols: Nil }
 
 verified def minColRows(cols: List PlotCol, acc: Int): Int = match cols {
-    Nil -> acc,
-    Cons(c, rest) -> {
-        let l = plotColLen(c);
-        let next = if (l < acc) l else acc;
-        minColRows(rest, next)
-    },
+  Nil -> acc,
+  Cons(c, rest) -> {
+    let l = plotColLen(c);
+    let next = if (l < acc) l else acc;
+    minColRows(rest, next)
+  },
 }
 
 /// Construct a `PlotTable` from columns; `numRows` is the minimum column length (0 if empty).
 pub verified def tableFromCols(cols: List PlotCol): PlotTable = match cols {
-    Nil -> emptyTable(),
-    Cons(first, rest) -> {
-        let mr = minColRows(rest, plotColLen(first));
-        MkPlotTable {
-            numRows: if (mr < 0) 0 else mr,
-            cols: cols,
-        }
-    },
+  Nil -> emptyTable(),
+  Cons(first, rest) -> {
+    let mr = minColRows(rest, plotColLen(first));
+    MkPlotTable {
+      numRows: if (mr < 0) 0 else mr,
+      cols: cols,
+    }
+  },
 }
 
 /// Number of rows in a `PlotTable`.
@@ -100,476 +100,476 @@ pub verified def colBool(name: String, arr: MutArray Bool): PlotCol = ColBool(na
 pub verified def colTime(name: String, arr: MutArray Float): PlotCol = ColTime(name, arr)
 
 verified def fillFloatList(arr: MutArray Float, xs: List Float): Void = {
-    let n = arrayLen(arr);
-    let i = cellNew(0);
-    let cur = cellNew(xs);
-    let done = cellNew(false);
-    while (cellGet(i) < n && !cellGet(done)) {
-        let k = cellGet(i);
-        match cellGet(cur) {
-            Nil -> cellSet(done, true),
-            Cons(h, t) -> {
-                if (k >= 0 && k < n) arraySet(arr, k, h) else ();
-                cellSet(cur, t);
-                cellSet(i, k + 1)
-            },
-        }
+  let n = arrayLen(arr);
+  let i = cellNew(0);
+  let cur = cellNew(xs);
+  let done = cellNew(false);
+  while (cellGet(i) < n && !cellGet(done)) {
+    let k = cellGet(i);
+    match cellGet(cur) {
+      Nil -> cellSet(done, true),
+      Cons(h, t) -> {
+        if (k >= 0 && k < n) arraySet(arr, k, h) else ();
+        cellSet(cur, t);
+        cellSet(i, k + 1)
+      },
     }
+  }
 }
 
 pub verified def floatArrayFromList(xs: List Float): MutArray Float = {
-    let n = len(xs);
-    let arr = arrayNew(n, 0.0);
-    fillFloatList(arr, xs);
-    arr
+  let n = len(xs);
+  let arr = arrayNew(n, 0.0);
+  fillFloatList(arr, xs);
+  arr
 }
 
 verified def fillIntList(arr: MutArray Int64, xs: List Int): Void = {
-    let n = arrayLen(arr);
-    let i = cellNew(0);
-    let cur = cellNew(xs);
-    let done = cellNew(false);
-    while (cellGet(i) < n && !cellGet(done)) {
-        let k = cellGet(i);
-        match cellGet(cur) {
-            Nil -> cellSet(done, true),
-            Cons(h, t) -> {
-                if (k >= 0 && k < n) arraySet(arr, k, intToI64(h)) else ();
-                cellSet(cur, t);
-                cellSet(i, k + 1)
-            },
-        }
+  let n = arrayLen(arr);
+  let i = cellNew(0);
+  let cur = cellNew(xs);
+  let done = cellNew(false);
+  while (cellGet(i) < n && !cellGet(done)) {
+    let k = cellGet(i);
+    match cellGet(cur) {
+      Nil -> cellSet(done, true),
+      Cons(h, t) -> {
+        if (k >= 0 && k < n) arraySet(arr, k, intToI64(h)) else ();
+        cellSet(cur, t);
+        cellSet(i, k + 1)
+      },
     }
+  }
 }
 
 verified def fillStrList(arr: MutArray String, xs: List String): Void = {
-    let n = arrayLen(arr);
-    let i = cellNew(0);
-    let cur = cellNew(xs);
-    let done = cellNew(false);
-    while (cellGet(i) < n && !cellGet(done)) {
-        let k = cellGet(i);
-        match cellGet(cur) {
-            Nil -> cellSet(done, true),
-            Cons(h, t) -> {
-                if (k >= 0 && k < n) arraySet(arr, k, h) else ();
-                cellSet(cur, t);
-                cellSet(i, k + 1)
-            },
-        }
+  let n = arrayLen(arr);
+  let i = cellNew(0);
+  let cur = cellNew(xs);
+  let done = cellNew(false);
+  while (cellGet(i) < n && !cellGet(done)) {
+    let k = cellGet(i);
+    match cellGet(cur) {
+      Nil -> cellSet(done, true),
+      Cons(h, t) -> {
+        if (k >= 0 && k < n) arraySet(arr, k, h) else ();
+        cellSet(cur, t);
+        cellSet(i, k + 1)
+      },
     }
+  }
 }
 
 verified def fillBoolList(arr: MutArray Bool, xs: List Bool): Void = {
-    let n = arrayLen(arr);
-    let i = cellNew(0);
-    let cur = cellNew(xs);
-    let done = cellNew(false);
-    while (cellGet(i) < n && !cellGet(done)) {
-        let k = cellGet(i);
-        match cellGet(cur) {
-            Nil -> cellSet(done, true),
-            Cons(h, t) -> {
-                if (k >= 0 && k < n) arraySet(arr, k, h) else ();
-                cellSet(cur, t);
-                cellSet(i, k + 1)
-            },
-        }
+  let n = arrayLen(arr);
+  let i = cellNew(0);
+  let cur = cellNew(xs);
+  let done = cellNew(false);
+  while (cellGet(i) < n && !cellGet(done)) {
+    let k = cellGet(i);
+    match cellGet(cur) {
+      Nil -> cellSet(done, true),
+      Cons(h, t) -> {
+        if (k >= 0 && k < n) arraySet(arr, k, h) else ();
+        cellSet(cur, t);
+        cellSet(i, k + 1)
+      },
     }
+  }
 }
 
 pub verified def colFloatList(name: String, xs: List Float): PlotCol =
-    ColFloat(name, floatArrayFromList(xs))
+  ColFloat(name, floatArrayFromList(xs))
 
 pub verified def colIntList(name: String, xs: List Int): PlotCol = {
-    let n = len(xs);
-    let arr = arrayNew(n, intToI64(0));
-    fillIntList(arr, xs);
-    ColInt(name, arr)
+  let n = len(xs);
+  let arr = arrayNew(n, intToI64(0));
+  fillIntList(arr, xs);
+  ColInt(name, arr)
 }
 
 pub verified def colStrList(name: String, xs: List String): PlotCol = {
-    let n = len(xs);
-    let arr = arrayNew(n, "");
-    fillStrList(arr, xs);
-    ColStr(name, arr)
+  let n = len(xs);
+  let arr = arrayNew(n, "");
+  fillStrList(arr, xs);
+  ColStr(name, arr)
 }
 
 pub verified def colBoolList(name: String, xs: List Bool): PlotCol = {
-    let n = len(xs);
-    let arr = arrayNew(n, false);
-    fillBoolList(arr, xs);
-    ColBool(name, arr)
+  let n = len(xs);
+  let arr = arrayNew(n, false);
+  fillBoolList(arr, xs);
+  ColBool(name, arr)
 }
 
 pub verified def colTimeList(name: String, xs: List Float): PlotCol =
-    ColTime(name, floatArrayFromList(xs))
+  ColTime(name, floatArrayFromList(xs))
 
 /// Quick table with columns `"x"` and `"y"` from two float lists.
 pub verified def xyTable(xs: List Float, ys: List Float): PlotTable =
-    tableFromCols([colFloatList("x", xs), colFloatList("y", ys)])
+  tableFromCols([colFloatList("x", xs), colFloatList("y", ys)])
 
 /// Quick table with columns `"x"` and `"y"` from two float arrays.
 pub verified def xyArrays(xs: MutArray Float, ys: MutArray Float): PlotTable =
-    tableFromCols([ColFloat("x", xs), ColFloat("y", ys)])
+  tableFromCols([ColFloat("x", xs), ColFloat("y", ys)])
 
 /// Quick table with columns `"index"` and `"value"` from a float array.
 pub verified def seriesTable(ys: MutArray Float): PlotTable
-    ensures res -> res.numRows >= 0
+  ensures res -> res.numRows >= 0
 = {
-    let n = arrayLen(ys);
-    let xs = arrayNew(n, 0.0);
-    let i = cellNew(0);
-    while (cellGet(i) < n)
-        invariant 0 <= cellGet(i) && cellGet(i) <= n
-        decreases n - cellGet(i)
-    {
-        let k = cellGet(i);
-        arraySet(xs, k, intToFloat(k));
-        cellSet(i, k + 1)
-    };
-    MkPlotTable {
-        numRows: n,
-        cols: [ColFloat("index", xs), ColFloat("value", ys)],
-    }
+  let n = arrayLen(ys);
+  let xs = arrayNew(n, 0.0);
+  let i = cellNew(0);
+  while (cellGet(i) < n)
+    invariant 0 <= cellGet(i) && cellGet(i) <= n
+    decreases n - cellGet(i)
+  {
+    let k = cellGet(i);
+    arraySet(xs, k, intToFloat(k));
+    cellSet(i, k + 1)
+  };
+  MkPlotTable {
+    numRows: n,
+    cols: [ColFloat("index", xs), ColFloat("value", ys)],
+  }
 }
 
 /// Quick table with columns `"category"` and `"value"`.
 pub verified def catValTable(cats: List String, vals: List Float): PlotTable =
-    tableFromCols([colStrList("category", cats), colFloatList("value", vals)])
+  tableFromCols([colStrList("category", cats), colFloatList("value", vals)])
 
 // ---- Pure-Sidra Calendar Math (Howard Hinnant's Civil Calendar) ----
 
 /// Convert UTC calendar date `(year, month 1..12, day 1..31)` to Unix epoch seconds.
 pub verified def epochFromYmd(year: Int, month: Int, day: Int): Float = {
-    let y = if (month <= 2) year - 1 else year;
-    let era = if (y >= 0) y / 400 else (y - 399) / 400;
-    let yoe = y - era * 400;
-    let mAdj = if (month > 2) month - 3 else month + 9;
-    let doy = (153 * mAdj + 2) / 5 + day - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    let days = era * 146097 + doe - 719468;
-    intToFloat(days) * 86400.0
+  let y = if (month <= 2) year - 1 else year;
+  let era = if (y >= 0) y / 400 else (y - 399) / 400;
+  let yoe = y - era * 400;
+  let mAdj = if (month > 2) month - 3 else month + 9;
+  let doy = (153 * mAdj + 2) / 5 + day - 1;
+  let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  let days = era * 146097 + doe - 719468;
+  intToFloat(days) * 86400.0
 }
 
 /// Convert UTC `(year, month, day, hour, minute, second)` to Unix epoch seconds.
 pub verified def epochFromYmdHms(year: Int, month: Int, day: Int, hh: Int, mm: Int, ss: Int): Float =
-    epochFromYmd(year, month, day) + intToFloat(hh * 3600 + mm * 60 + ss)
+  epochFromYmd(year, month, day) + intToFloat(hh * 3600 + mm * 60 + ss)
 
 /// Convert Unix epoch seconds to UTC `(year, month, day, hour, minute, second)`.
 pub verified def ymdHmsFromEpoch(epochSec: Float): (Int, Int, Int, Int, Int, Int) = {
-    let daysF = floor(epochSec / 86400.0);
-    let days = floatToInt(daysF);
-    let remF = epochSec - daysF * 86400.0;
-    let remSec0 = floatToInt(floor(remF + 0.0005));
-    let remSec = if (remSec0 < 0) 0 else if (remSec0 >= 86400) 86399 else remSec0;
-    let hh = remSec / 3600;
-    let mm = (remSec % 3600) / 60;
-    let ss = remSec % 60;
+  let daysF = floor(epochSec / 86400.0);
+  let days = floatToInt(daysF);
+  let remF = epochSec - daysF * 86400.0;
+  let remSec0 = floatToInt(floor(remF + 0.0005));
+  let remSec = if (remSec0 < 0) 0 else if (remSec0 >= 86400) 86399 else remSec0;
+  let hh = remSec / 3600;
+  let mm = (remSec % 3600) / 60;
+  let ss = remSec % 60;
 
-    let z = days + 719468;
-    let era = if (z >= 0) z / 146097 else (z - 146096) / 146097;
-    let doe = z - era * 146097;
-    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-    let y0 = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if (mp < 10) mp + 3 else mp - 9;
-    let y = if (m <= 2) y0 + 1 else y0;
-    (y, m, d, hh, mm, ss)
+  let z = days + 719468;
+  let era = if (z >= 0) z / 146097 else (z - 146096) / 146097;
+  let doe = z - era * 146097;
+  let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+  let y0 = yoe + era * 400;
+  let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+  let mp = (5 * doy + 2) / 153;
+  let d = doy - (153 * mp + 2) / 5 + 1;
+  let m = if (mp < 10) mp + 3 else mp - 9;
+  let y = if (m <= 2) y0 + 1 else y0;
+  (y, m, d, hh, mm, ss)
 }
 
 verified def pad2(n: Int): String =
-    if (n < 10) "0" + intToStr(n) else intToStr(n)
+  if (n < 10) "0" + intToStr(n) else intToStr(n)
 
 verified def pad4(n: Int): String =
-    if (n < 0) "-" + pad4(0 - n)
-    else if (n < 10) "000" + intToStr(n)
-    else if (n < 100) "00" + intToStr(n)
-    else if (n < 1000) "0" + intToStr(n)
-    else intToStr(n)
+  if (n < 0) "-" + pad4(0 - n)
+  else if (n < 10) "000" + intToStr(n)
+  else if (n < 100) "00" + intToStr(n)
+  else if (n < 1000) "0" + intToStr(n)
+  else intToStr(n)
 
 /// Format epoch seconds as `YYYY-MM-DD`.
 pub verified def fmtEpochDate(epochSec: Float): String = {
-    let (y, m, d, _, _, _) = ymdHmsFromEpoch(epochSec);
-    pad4(y) + "-" + pad2(m) + "-" + pad2(d)
+  let (y, m, d, _, _, _) = ymdHmsFromEpoch(epochSec);
+  pad4(y) + "-" + pad2(m) + "-" + pad2(d)
 }
 
 /// Format epoch seconds as `YYYY-MM`.
 pub verified def fmtEpochMonth(epochSec: Float): String = {
-    let (y, m, _, _, _, _) = ymdHmsFromEpoch(epochSec);
-    pad4(y) + "-" + pad2(m)
+  let (y, m, _, _, _, _) = ymdHmsFromEpoch(epochSec);
+  pad4(y) + "-" + pad2(m)
 }
 
 /// Format epoch seconds as `YYYY`.
 pub verified def fmtEpochYear(epochSec: Float): String = {
-    let (y, _, _, _, _, _) = ymdHmsFromEpoch(epochSec);
-    pad4(y)
+  let (y, _, _, _, _, _) = ymdHmsFromEpoch(epochSec);
+  pad4(y)
 }
 
 /// Format epoch seconds as `MM-DD HH:MM`.
 pub verified def fmtEpochMonthDayHm(epochSec: Float): String = {
-    let (_, m, d, hh, mm, _) = ymdHmsFromEpoch(epochSec);
-    pad2(m) + "-" + pad2(d) + " " + pad2(hh) + ":" + pad2(mm)
+  let (_, m, d, hh, mm, _) = ymdHmsFromEpoch(epochSec);
+  pad2(m) + "-" + pad2(d) + " " + pad2(hh) + ":" + pad2(mm)
 }
 
 /// Format epoch seconds as `YYYY-MM-DD HH:MM`.
 pub verified def fmtEpochDateTime(epochSec: Float): String = {
-    let (y, m, d, hh, mm, _) = ymdHmsFromEpoch(epochSec);
-    pad4(y) + "-" + pad2(m) + "-" + pad2(d) + " " + pad2(hh) + ":" + pad2(mm)
+  let (y, m, d, hh, mm, _) = ymdHmsFromEpoch(epochSec);
+  pad4(y) + "-" + pad2(m) + "-" + pad2(d) + " " + pad2(hh) + ":" + pad2(mm)
 }
 
 /// Format epoch seconds as `HH:MM:SS`.
 pub verified def fmtEpochTime(epochSec: Float): String = {
-    let (_, _, _, hh, mm, ss) = ymdHmsFromEpoch(epochSec);
-    pad2(hh) + ":" + pad2(mm) + ":" + pad2(ss)
+  let (_, _, _, hh, mm, ss) = ymdHmsFromEpoch(epochSec);
+  pad2(hh) + ":" + pad2(mm) + ":" + pad2(ss)
 }
 
 /// Format epoch seconds as `HH:MM`.
 pub verified def fmtEpochHm(epochSec: Float): String = {
-    let (_, _, _, hh, mm, _) = ymdHmsFromEpoch(epochSec);
-    pad2(hh) + ":" + pad2(mm)
+  let (_, _, _, hh, mm, _) = ymdHmsFromEpoch(epochSec);
+  pad2(hh) + ":" + pad2(mm)
 }
 
 // ---- Column Lookup & Extraction ----
 
 pub verified def findPlotCol(cols: List PlotCol, name: String): Option PlotCol = match cols {
-    Nil -> None,
-    Cons(c, rest) -> if (plotColName(c) == name) Some(c) else findPlotCol(rest, name),
+  Nil -> None,
+  Cons(c, rest) -> if (plotColName(c) == name) Some(c) else findPlotCol(rest, name),
 }
 
 pub verified def isNumericCol(tbl: PlotTable, name: String): Bool = match findPlotCol(tbl.cols, name) {
-    Some(ColFloat(_, _)) -> true,
-    Some(ColInt(_, _)) -> true,
-    Some(ColTime(_, _)) -> true,
-    _ -> false,
+  Some(ColFloat(_, _)) -> true,
+  Some(ColInt(_, _)) -> true,
+  Some(ColTime(_, _)) -> true,
+  _ -> false,
 }
 
 pub verified def isTimeCol(tbl: PlotTable, name: String): Bool = match findPlotCol(tbl.cols, name) {
-    Some(ColTime(_, _)) -> true,
-    _ -> false,
+  Some(ColTime(_, _)) -> true,
+  _ -> false,
 }
 
 verified def clampRowCount(numRows: Int, len: Int): Int
-    requires len >= 0
-    ensures res -> 0 <= res && res <= len
+  requires len >= 0
+  ensures res -> 0 <= res && res <= len
 = if (numRows <= 0) 0 else if (numRows > len) len else numRows
 
 verified def intArrToFloats(arr: MutArray Int64, numRows: Int): MutArray Float = {
-    let n = clampRowCount(numRows, arrayLen(arr));
-    let out = arrayNew(n, 0.0);
-    let i = cellNew(0);
-    while (cellGet(i) < n)
-        invariant 0 <= cellGet(i) && cellGet(i) <= n
-        decreases n - cellGet(i)
-    {
-        let k = cellGet(i);
-        // Convert Int64 via split to preserve precision beyond 32-bit Int
-        let v64 = arrayGet(arr, k);
-        let hi = i64ToInt(v64 / intToI64(1000000));
-        let lo = i64ToInt(v64 % intToI64(1000000));
-        arraySet(out, k, intToFloat(hi) * 1000000.0 + intToFloat(lo));
-        cellSet(i, k + 1)
-    };
-    out
+  let n = clampRowCount(numRows, arrayLen(arr));
+  let out = arrayNew(n, 0.0);
+  let i = cellNew(0);
+  while (cellGet(i) < n)
+    invariant 0 <= cellGet(i) && cellGet(i) <= n
+    decreases n - cellGet(i)
+  {
+    let k = cellGet(i);
+    // Convert Int64 via split to preserve precision beyond 32-bit Int
+    let v64 = arrayGet(arr, k);
+    let hi = i64ToInt(v64 / intToI64(1000000));
+    let lo = i64ToInt(v64 % intToI64(1000000));
+    arraySet(out, k, intToFloat(hi) * 1000000.0 + intToFloat(lo));
+    cellSet(i, k + 1)
+  };
+  out
 }
 
 verified def boolArrToStrings(arr: MutArray Bool, numRows: Int): MutArray String = {
-    let n = clampRowCount(numRows, arrayLen(arr));
-    let out = arrayNew(n, "");
-    let i = cellNew(0);
-    while (cellGet(i) < n)
-        invariant 0 <= cellGet(i) && cellGet(i) <= n
-        decreases n - cellGet(i)
-    {
-        let k = cellGet(i);
-        arraySet(out, k, boolToStr(arrayGet(arr, k)));
-        cellSet(i, k + 1)
-    };
-    out
+  let n = clampRowCount(numRows, arrayLen(arr));
+  let out = arrayNew(n, "");
+  let i = cellNew(0);
+  while (cellGet(i) < n)
+    invariant 0 <= cellGet(i) && cellGet(i) <= n
+    decreases n - cellGet(i)
+  {
+    let k = cellGet(i);
+    arraySet(out, k, boolToStr(arrayGet(arr, k)));
+    cellSet(i, k + 1)
+  };
+  out
 }
 
 verified def intArrToStrings(arr: MutArray Int64, numRows: Int): MutArray String = {
-    let n = clampRowCount(numRows, arrayLen(arr));
-    let out = arrayNew(n, "");
-    let i = cellNew(0);
-    while (cellGet(i) < n)
-        invariant 0 <= cellGet(i) && cellGet(i) <= n
-        decreases n - cellGet(i)
-    {
-        let k = cellGet(i);
-        arraySet(out, k, i64ToStr(arrayGet(arr, k)));
-        cellSet(i, k + 1)
-    };
-    out
+  let n = clampRowCount(numRows, arrayLen(arr));
+  let out = arrayNew(n, "");
+  let i = cellNew(0);
+  while (cellGet(i) < n)
+    invariant 0 <= cellGet(i) && cellGet(i) <= n
+    decreases n - cellGet(i)
+  {
+    let k = cellGet(i);
+    arraySet(out, k, i64ToStr(arrayGet(arr, k)));
+    cellSet(i, k + 1)
+  };
+  out
 }
 
 verified def timeArrToStrings(arr: MutArray Float, numRows: Int): MutArray String = {
-    let n = clampRowCount(numRows, arrayLen(arr));
-    let out = arrayNew(n, "");
-    let i = cellNew(0);
-    while (cellGet(i) < n)
-        invariant 0 <= cellGet(i) && cellGet(i) <= n
-        decreases n - cellGet(i)
-    {
-        let k = cellGet(i);
-        arraySet(out, k, fmtEpochDate(arrayGet(arr, k)));
-        cellSet(i, k + 1)
-    };
-    out
+  let n = clampRowCount(numRows, arrayLen(arr));
+  let out = arrayNew(n, "");
+  let i = cellNew(0);
+  while (cellGet(i) < n)
+    invariant 0 <= cellGet(i) && cellGet(i) <= n
+    decreases n - cellGet(i)
+  {
+    let k = cellGet(i);
+    arraySet(out, k, fmtEpochDate(arrayGet(arr, k)));
+    cellSet(i, k + 1)
+  };
+  out
 }
 
 verified def floatArrToStrings(arr: MutArray Float, numRows: Int): MutArray String = {
-    let n = clampRowCount(numRows, arrayLen(arr));
-    let out = arrayNew(n, "");
-    let i = cellNew(0);
-    while (cellGet(i) < n)
-        invariant 0 <= cellGet(i) && cellGet(i) <= n
-        decreases n - cellGet(i)
-    {
-        let k = cellGet(i);
-        let v = arrayGet(arr, k);
-        let s = if (!isFinite(v)) "NaN"
-            else if (abs(v - floor(v + 0.0000005)) < 1.0e-6 && abs(v) < 1.0e9) intToStr(floatToInt(floor(v + 0.0000005)))
-            else intToStr(floatToInt(v));
-        arraySet(out, k, s);
-        cellSet(i, k + 1)
-    };
-    out
+  let n = clampRowCount(numRows, arrayLen(arr));
+  let out = arrayNew(n, "");
+  let i = cellNew(0);
+  while (cellGet(i) < n)
+    invariant 0 <= cellGet(i) && cellGet(i) <= n
+    decreases n - cellGet(i)
+  {
+    let k = cellGet(i);
+    let v = arrayGet(arr, k);
+    let s = if (!isFinite(v)) "NaN"
+      else if (abs(v - floor(v + 0.0000005)) < 1.0e-6 && abs(v) < 1.0e9) intToStr(floatToInt(floor(v + 0.0000005)))
+      else intToStr(floatToInt(v));
+    arraySet(out, k, s);
+    cellSet(i, k + 1)
+  };
+  out
 }
 
 pub verified def colToFloats(tbl: PlotTable, name: String): Option (MutArray Float) = match findPlotCol(tbl.cols, name) {
-    Some(ColFloat(_, arr)) -> Some(arr),
-    Some(ColTime(_, arr)) -> Some(arr),
-    Some(ColInt(_, arr)) -> Some(intArrToFloats(arr, tbl.numRows)),
-    _ -> None,
+  Some(ColFloat(_, arr)) -> Some(arr),
+  Some(ColTime(_, arr)) -> Some(arr),
+  Some(ColInt(_, arr)) -> Some(intArrToFloats(arr, tbl.numRows)),
+  _ -> None,
 }
 
 pub verified def colToStrings(tbl: PlotTable, name: String): Option (MutArray String) = match findPlotCol(tbl.cols, name) {
-    Some(ColStr(_, arr)) -> Some(arr),
-    Some(ColBool(_, arr)) -> Some(boolArrToStrings(arr, tbl.numRows)),
-    Some(ColInt(_, arr)) -> Some(intArrToStrings(arr, tbl.numRows)),
-    Some(ColTime(_, arr)) -> Some(timeArrToStrings(arr, tbl.numRows)),
-    Some(ColFloat(_, arr)) -> Some(floatArrToStrings(arr, tbl.numRows)),
-    None -> None,
+  Some(ColStr(_, arr)) -> Some(arr),
+  Some(ColBool(_, arr)) -> Some(boolArrToStrings(arr, tbl.numRows)),
+  Some(ColInt(_, arr)) -> Some(intArrToStrings(arr, tbl.numRows)),
+  Some(ColTime(_, arr)) -> Some(timeArrToStrings(arr, tbl.numRows)),
+  Some(ColFloat(_, arr)) -> Some(floatArrToStrings(arr, tbl.numRows)),
+  None -> None,
 }
 
 // ---- Bounds-Safe Column Array Accessors ----
 
 pub verified def safeArrFloat(arr: MutArray Float, idx: Int, fallback: Float): Float =
-    if (idx >= 0 && idx < arrayLen(arr)) arrayGet(arr, idx) else fallback
+  if (idx >= 0 && idx < arrayLen(arr)) arrayGet(arr, idx) else fallback
 
 pub verified def safeArrSetFloat(arr: MutArray Float, idx: Int, val: Float): Void =
-    if (idx >= 0 && idx < arrayLen(arr)) arraySet(arr, idx, val) else ()
+  if (idx >= 0 && idx < arrayLen(arr)) arraySet(arr, idx, val) else ()
 
 pub verified def safeArrStr(arr: MutArray String, idx: Int, fallback: String): String =
-    if (idx >= 0 && idx < arrayLen(arr)) arrayGet(arr, idx) else fallback
+  if (idx >= 0 && idx < arrayLen(arr)) arrayGet(arr, idx) else fallback
 
 pub verified def optArrFloat(opt: Option (MutArray Float), idx: Int, fallback: Float): Float =
-    match opt {
-        Some(a) -> safeArrFloat(a, idx, fallback),
-        None -> fallback,
-    }
+  match opt {
+    Some(a) -> safeArrFloat(a, idx, fallback),
+    None -> fallback,
+  }
 
 pub verified def optArrStr(opt: Option (MutArray String), idx: Int, fallback: String): String =
-    match opt {
-        Some(a) -> safeArrStr(a, idx, fallback),
-        None -> fallback,
-    }
+  match opt {
+    Some(a) -> safeArrStr(a, idx, fallback),
+    None -> fallback,
+  }
 
 // ---- Unified `PlotSource` Concept ----
 
 /// Any data structure convertible into a `PlotTable` can be passed directly to `ggplot` / `plot`.
 pub concept PlotSource d {
-    def toPlotTable(src: d): PlotTable
+  def toPlotTable(src: d): PlotTable
 }
 
 instance PlotSource PlotTable {
-    def toPlotTable(t) = t
+  def toPlotTable(t) = t
 }
 
 instance PlotSource (MutArray Float) {
-    def toPlotTable(arr) = seriesTable(arr)
+  def toPlotTable(arr) = seriesTable(arr)
 }
 
 instance PlotSource (List Float) {
-    def toPlotTable(xs) = seriesTable(floatArrayFromList(xs))
+  def toPlotTable(xs) = seriesTable(floatArrayFromList(xs))
 }
 
 instance PlotSource (MutArray Float, MutArray Float) {
-    def toPlotTable(pair) = {
-        let (xs, ys) = pair;
-        xyArrays(xs, ys)
-    }
+  def toPlotTable(pair) = {
+    let (xs, ys) = pair;
+    xyArrays(xs, ys)
+  }
 }
 
 verified def splitFloatPairs(ps: List (Float, Float), xs: MutArray Float, ys: MutArray Float): Void = {
-    let nx = arrayLen(xs);
-    let ny = arrayLen(ys);
-    let n = if (nx < ny) nx else ny;
-    let i = cellNew(0);
-    let cur = cellNew(ps);
-    let done = cellNew(false);
-    while (cellGet(i) < n && !cellGet(done)) {
-        let k = cellGet(i);
-        match cellGet(cur) {
-            Nil -> cellSet(done, true),
-            Cons((x, y), rest) -> {
-                if (k >= 0 && k < nx && k < ny) {
-                    arraySet(xs, k, x);
-                    arraySet(ys, k, y)
-                } else ();
-                cellSet(cur, rest);
-                cellSet(i, k + 1)
-            },
-        }
+  let nx = arrayLen(xs);
+  let ny = arrayLen(ys);
+  let n = if (nx < ny) nx else ny;
+  let i = cellNew(0);
+  let cur = cellNew(ps);
+  let done = cellNew(false);
+  while (cellGet(i) < n && !cellGet(done)) {
+    let k = cellGet(i);
+    match cellGet(cur) {
+      Nil -> cellSet(done, true),
+      Cons((x, y), rest) -> {
+        if (k >= 0 && k < nx && k < ny) {
+          arraySet(xs, k, x);
+          arraySet(ys, k, y)
+        } else ();
+        cellSet(cur, rest);
+        cellSet(i, k + 1)
+      },
     }
+  }
 }
 
 pub verified def floatPairsTable(ps: List (Float, Float)): PlotTable = {
-    let n = len(ps);
-    let xs = arrayNew(n, 0.0);
-    let ys = arrayNew(n, 0.0);
-    splitFloatPairs(ps, xs, ys);
-    xyArrays(xs, ys)
+  let n = len(ps);
+  let xs = arrayNew(n, 0.0);
+  let ys = arrayNew(n, 0.0);
+  splitFloatPairs(ps, xs, ys);
+  xyArrays(xs, ys)
 }
 
 instance PlotSource (List (Float, Float)) {
-    def toPlotTable(ps) = floatPairsTable(ps)
+  def toPlotTable(ps) = floatPairsTable(ps)
 }
 
 verified def splitStrFloatPairs(ps: List (String, Float), xs: MutArray String, ys: MutArray Float): Void = {
-    let nx = arrayLen(xs);
-    let ny = arrayLen(ys);
-    let n = if (nx < ny) nx else ny;
-    let i = cellNew(0);
-    let cur = cellNew(ps);
-    let done = cellNew(false);
-    while (cellGet(i) < n && !cellGet(done)) {
-        let k = cellGet(i);
-        match cellGet(cur) {
-            Nil -> cellSet(done, true),
-            Cons((x, y), rest) -> {
-                if (k >= 0 && k < nx && k < ny) {
-                    arraySet(xs, k, x);
-                    arraySet(ys, k, y)
-                } else ();
-                cellSet(cur, rest);
-                cellSet(i, k + 1)
-            },
-        }
+  let nx = arrayLen(xs);
+  let ny = arrayLen(ys);
+  let n = if (nx < ny) nx else ny;
+  let i = cellNew(0);
+  let cur = cellNew(ps);
+  let done = cellNew(false);
+  while (cellGet(i) < n && !cellGet(done)) {
+    let k = cellGet(i);
+    match cellGet(cur) {
+      Nil -> cellSet(done, true),
+      Cons((x, y), rest) -> {
+        if (k >= 0 && k < nx && k < ny) {
+          arraySet(xs, k, x);
+          arraySet(ys, k, y)
+        } else ();
+        cellSet(cur, rest);
+        cellSet(i, k + 1)
+      },
     }
+  }
 }
 
 pub verified def strFloatPairsTable(ps: List (String, Float)): PlotTable = {
-    let n = len(ps);
-    let xs = arrayNew(n, "");
-    let ys = arrayNew(n, 0.0);
-    splitStrFloatPairs(ps, xs, ys);
-    tableFromCols([ColStr("x", xs), ColFloat("y", ys)])
+  let n = len(ps);
+  let xs = arrayNew(n, "");
+  let ys = arrayNew(n, 0.0);
+  splitStrFloatPairs(ps, xs, ys);
+  tableFromCols([ColStr("x", xs), ColFloat("y", ys)])
 }
 
 instance PlotSource (List (String, Float)) {
-    def toPlotTable(ps) = strFloatPairsTable(ps)
+  def toPlotTable(ps) = strFloatPairsTable(ps)
 }

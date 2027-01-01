@@ -9,1167 +9,1167 @@ use std.vec.{Vec, vecNew, vecPush, vecLen, vecGetOr, vecToList}
 use std.map.{mapNew, mapGet, mapInsert, mapContains}
 use std.math.{abs, floor, ceil}
 use plot.table.{
-    PlotTable, isFinite, isNan, nanVal,
-    isNumericCol, isTimeCol, colToFloats, colToStrings,
-    safeArrFloat, safeArrStr, optArrFloat, optArrStr
+  PlotTable, isFinite, isNan, nanVal,
+  isNumericCol, isTimeCol, colToFloats, colToStrings,
+  safeArrFloat, safeArrStr, optArrFloat, optArrStr
 }
 use plot.color.{
-    Color, PaletteKind, withAlpha, isDivergingPalette,
-    pickDiscreteColorNamed, pickContinuousColor
+  Color, PaletteKind, withAlpha, isDivergingPalette,
+  pickDiscreteColorNamed, pickContinuousColor
 }
 use plot.scene.{
-    Point2, Pt, LineStyle, PointShape, pickPointShape, pickLineStyle
+  Point2, Pt, LineStyle, PointShape, pickPointShape, pickLineStyle
 }
 use plot.scale.{
-    ScaleTransform, TransLinear, TransLog10, TransSymlog, TransSqrt, TransReverse, TransTime,
-    TickFormat, FmtAuto, TickSpec,
-    applyTransform, invertTransform, niceTicks, niceLog10Ticks, niceSymlogTicks, niceTimeTicks,
-    formatTickValue, distinctStrings, distinctStringsIndexed, indexOfString
+  ScaleTransform, TransLinear, TransLog10, TransSymlog, TransSqrt, TransReverse, TransTime,
+  TickFormat, FmtAuto, TickSpec,
+  applyTransform, invertTransform, niceTicks, niceLog10Ticks, niceSymlogTicks, niceTimeTicks,
+  formatTickValue, distinctStrings, distinctStringsIndexed, indexOfString
 }
 use plot.stat.{
-    HistBin, MkHistBin, computeHistogramBounds,
-    DensityPoint, MkDensityPt, computeKde,
-    QqPoint, MkQqPt, computeQq,
-    sortFloats
+  HistBin, MkHistBin, computeHistogramBounds,
+  DensityPoint, MkDensityPt, computeKde,
+  QqPoint, MkQqPt, computeQq,
+  sortFloats
 }
 use plot.ast.{
-    Aes, Layer, LayerStyle, GeomKind, PositionKind, Annotation,
-    GeomPoint, GeomLine, GeomPath, GeomStep, GeomArea, GeomRibbon,
-    GeomCol, GeomBar, GeomHist, GeomBoxplot, GeomViolin, GeomDensity,
-    GeomEcdf, GeomRug, GeomQq, GeomTile, GeomRect,
-    GeomErrorbar, GeomLinerange, GeomPointrange, GeomSegment, GeomArrow,
-    GeomHline, GeomVline, GeomAbline, GeomText, GeomLabel, GeomSmooth,
-    GeomCandlestick, GeomOhlc, GeomAnnotate,
-    AnnotText, AnnotRect, AnnotSegment,
-    PosIdentity, PosStack, PosDodge, PosFill, PosJitter,
-    ColorScaleSpec, SecAxisSpec, SecAxisNone, SecAxisLinear, SecAxisAuto,
-    CoordSpec, CoordCartesian, CoordPolar,
-    PlotSpec, mergeAes
+  Aes, Layer, LayerStyle, GeomKind, PositionKind, Annotation,
+  GeomPoint, GeomLine, GeomPath, GeomStep, GeomArea, GeomRibbon,
+  GeomCol, GeomBar, GeomHist, GeomBoxplot, GeomViolin, GeomDensity,
+  GeomEcdf, GeomRug, GeomQq, GeomTile, GeomRect,
+  GeomErrorbar, GeomLinerange, GeomPointrange, GeomSegment, GeomArrow,
+  GeomHline, GeomVline, GeomAbline, GeomText, GeomLabel, GeomSmooth,
+  GeomCandlestick, GeomOhlc, GeomAnnotate,
+  AnnotText, AnnotRect, AnnotSegment,
+  PosIdentity, PosStack, PosDodge, PosFill, PosJitter,
+  ColorScaleSpec, SecAxisSpec, SecAxisNone, SecAxisLinear, SecAxisAuto,
+  CoordSpec, CoordCartesian, CoordPolar,
+  PlotSpec, mergeAes
 }
 
 // ---- Facet Filter & Per-Layer Row Selection ----
 
 pub data FacetFilter {
-    MkFacetFilter {
-        col1: Option String,
-        val1: String,
-        col2: Option String,
-        val2: String,
-    },
+  MkFacetFilter {
+    col1: Option String,
+    val1: String,
+    col2: Option String,
+    val2: String,
+  },
 }
 
 pub verified def noFacetFilter(): FacetFilter = MkFacetFilter {
-    col1: None, val1: "", col2: None, val2: "",
+  col1: None, val1: "", col2: None, val2: "",
 }
 
 /// Collect row indices for `tbl` matching `flt` (layers without the facet col keep all rows).
 pub verified def collectRowsForTable(tbl: PlotTable, flt: FacetFilter): Vec Int = {
-    let n = tbl.numRows;
-    let out = vecNew();
-    let arr1 = match flt.col1 { Some(c) -> colToStrings(tbl, c), None -> None };
-    let arr2 = match flt.col2 { Some(c) -> colToStrings(tbl, c), None -> None };
-    let i = cellNew(0);
-    while (cellGet(i) < n) {
-        let k = cellGet(i);
-        let ok1 = optArrStr(arr1, k, "") == flt.val1;
-        let ok2 = match arr2 { Some(_) -> optArrStr(arr2, k, "") == flt.val2, None -> true };
-        let ok1Final = match arr1 { Some(_) -> ok1, None -> true };
-        if (ok1Final && ok2) vecPush(out, k) else ();
-        cellSet(i, k + 1)
-    };
-    out
+  let n = tbl.numRows;
+  let out = vecNew();
+  let arr1 = match flt.col1 { Some(c) -> colToStrings(tbl, c), None -> None };
+  let arr2 = match flt.col2 { Some(c) -> colToStrings(tbl, c), None -> None };
+  let i = cellNew(0);
+  while (cellGet(i) < n) {
+    let k = cellGet(i);
+    let ok1 = optArrStr(arr1, k, "") == flt.val1;
+    let ok2 = match arr2 { Some(_) -> optArrStr(arr2, k, "") == flt.val2, None -> true };
+    let ok1Final = match arr1 { Some(_) -> ok1, None -> true };
+    if (ok1Final && ok2) vecPush(out, k) else ();
+    cellSet(i, k + 1)
+  };
+  out
 }
 
 // ---- Axis Scale Representation ----
 
 pub data AxisScale {
-    ScaleCont {
-        lo: Float,
-        hi: Float,
-        ticks: List Float,
-        trans: ScaleTransform,
-        fmt: TickFormat,
-    },
-    ScaleDisc {
-        cats: Vec String,
-    },
+  ScaleCont {
+    lo: Float,
+    hi: Float,
+    ticks: List Float,
+    trans: ScaleTransform,
+    fmt: TickFormat,
+  },
+  ScaleDisc {
+    cats: Vec String,
+  },
 }
 
 pub verified def mapToUnit(sc: AxisScale, numVal: Float, strVal: String): Float = match sc {
-    ScaleCont { lo, hi, ticks: _, trans, fmt: _ } -> {
-        let v = applyTransform(trans, numVal);
-        if (!isFinite(v) || hi <= lo) nanVal()
-        else (v - lo) / (hi - lo)
-    },
-    ScaleDisc { cats } -> {
-        let n = vecLen(cats);
-        if (n <= 0) nanVal()
-        else {
-            let idx = indexOfString(cats, strVal);
-            if (idx < 0) nanVal()
-            else (intToFloat(idx) + 0.5) / intToFloat(n)
-        }
-    },
+  ScaleCont { lo, hi, ticks: _, trans, fmt: _ } -> {
+    let v = applyTransform(trans, numVal);
+    if (!isFinite(v) || hi <= lo) nanVal()
+    else (v - lo) / (hi - lo)
+  },
+  ScaleDisc { cats } -> {
+    let n = vecLen(cats);
+    if (n <= 0) nanVal()
+    else {
+      let idx = indexOfString(cats, strVal);
+      if (idx < 0) nanVal()
+      else (intToFloat(idx) + 0.5) / intToFloat(n)
+    }
+  },
 }
 
 pub verified def mapUnitX(px: Float, pw: Float, u: Float): Float = px + u * pw
 pub verified def mapUnitY(py: Float, ph: Float, u: Float): Float = py + ph - u * ph
 
 pub verified def toPixel(
-    flip: Bool, px: Float, py: Float, pw: Float, ph: Float,
-    ux: Float, uy: Float
+  flip: Bool, px: Float, py: Float, pw: Float, ph: Float,
+  ux: Float, uy: Float
 ): Point2 =
-    if (!flip) Pt(mapUnitX(px, pw, ux), mapUnitY(py, ph, uy))
-    else Pt(mapUnitX(px, pw, uy), mapUnitY(py, ph, ux))
+  if (!flip) Pt(mapUnitX(px, pw, ux), mapUnitY(py, ph, uy))
+  else Pt(mapUnitX(px, pw, uy), mapUnitY(py, ph, ux))
 
 // ---- Visual Channel Mappings & Guide Bundle ----
 
 pub data ColorGuide {
-    ColorGuideNone,
-    ColorGuideDiscrete {
-        colName: String,
-        title: String,
-        items: Vec String,
-        palette: PaletteKind,
-    },
-    ColorGuideContinuous {
-        colName: String,
-        title: String,
-        lo: Float,
-        hi: Float,
-        midpoint: Option Float,
-        palette: PaletteKind,
-    },
+  ColorGuideNone,
+  ColorGuideDiscrete {
+    colName: String,
+    title: String,
+    items: Vec String,
+    palette: PaletteKind,
+  },
+  ColorGuideContinuous {
+    colName: String,
+    title: String,
+    lo: Float,
+    hi: Float,
+    midpoint: Option Float,
+    palette: PaletteKind,
+  },
 }
 
 pub data SizeGuide {
-    SizeGuideNone,
-    SizeGuideActive {
-        colName: String,
-        lo: Float,
-        hi: Float,
-        rMin: Float,
-        rMax: Float,
-    },
+  SizeGuideNone,
+  SizeGuideActive {
+    colName: String,
+    lo: Float,
+    hi: Float,
+    rMin: Float,
+    rMax: Float,
+  },
 }
 
 pub data ShapeGuide {
-    ShapeGuideNone,
-    ShapeGuideActive {
-        colName: String,
-        items: Vec String,
-    },
+  ShapeGuideNone,
+  ShapeGuideActive {
+    colName: String,
+    items: Vec String,
+  },
 }
 
 pub data LinetypeGuide {
-    LinetypeGuideNone,
-    LinetypeGuideActive {
-        colName: String,
-        items: Vec String,
-    },
+  LinetypeGuideNone,
+  LinetypeGuideActive {
+    colName: String,
+    items: Vec String,
+  },
 }
 
 pub data AlphaGuide {
-    AlphaGuideNone,
-    AlphaGuideActive {
-        colName: String,
-        lo: Float,
-        hi: Float,
-    },
+  AlphaGuideNone,
+  AlphaGuideActive {
+    colName: String,
+    lo: Float,
+    hi: Float,
+  },
 }
 
 pub data GuideBundle {
-    MkGuides {
-        colorGuide: ColorGuide,
-        fillGuide: ColorGuide,
-        sameColorFill: Bool,
-        sizeGuide: SizeGuide,
-        shapeGuide: ShapeGuide,
-        linetypeGuide: LinetypeGuide,
-        alphaGuide: AlphaGuide,
-    },
+  MkGuides {
+    colorGuide: ColorGuide,
+    fillGuide: ColorGuide,
+    sameColorFill: Bool,
+    sizeGuide: SizeGuide,
+    shapeGuide: ShapeGuide,
+    linetypeGuide: LinetypeGuide,
+    alphaGuide: AlphaGuide,
+  },
 }
 
 verified def updateRange(has: Cell Bool, lo: Cell Float, hi: Cell Float, v: Float): Void =
-    if (isFinite(v)) {
-        if (!cellGet(has)) {
-            cellSet(lo, v);
-            cellSet(hi, v);
-            cellSet(has, true)
-        } else {
-            if (v < cellGet(lo)) cellSet(lo, v) else ();
-            if (v > cellGet(hi)) cellSet(hi, v) else ()
-        }
-    } else ()
+  if (isFinite(v)) {
+    if (!cellGet(has)) {
+      cellSet(lo, v);
+      cellSet(hi, v);
+      cellSet(has, true)
+    } else {
+      if (v < cellGet(lo)) cellSet(lo, v) else ();
+      if (v > cellGet(hi)) cellSet(hi, v) else ()
+    }
+  } else ()
 
 verified def scanFloatArrRange(arr: MutArray Float, numRows: Int): Option (Float, Float) = {
-    let has = cellNew(false);
-    let lo = cellNew(0.0);
-    let hi = cellNew(0.0);
-    let len = arrayLen(arr);
-    let n = if (numRows < len) numRows else len;
-    let i = cellNew(0);
-    while (cellGet(i) < n) {
-        let k = cellGet(i);
-        updateRange(has, lo, hi, safeArrFloat(arr, k, nanVal()));
-        cellSet(i, k + 1)
-    };
-    if (cellGet(has)) Some((cellGet(lo), cellGet(hi))) else None
+  let has = cellNew(false);
+  let lo = cellNew(0.0);
+  let hi = cellNew(0.0);
+  let len = arrayLen(arr);
+  let n = if (numRows < len) numRows else len;
+  let i = cellNew(0);
+  while (cellGet(i) < n) {
+    let k = cellGet(i);
+    updateRange(has, lo, hi, safeArrFloat(arr, k, nanVal()));
+    cellSet(i, k + 1)
+  };
+  if (cellGet(has)) Some((cellGet(lo), cellGet(hi))) else None
 }
 
 verified def scanColRange(tbl: PlotTable, cname: String): Option (Float, Float) =
-    match colToFloats(tbl, cname) {
-        None -> None,
-        Some(arr) -> scanFloatArrRange(arr, tbl.numRows),
-    }
+  match colToFloats(tbl, cname) {
+    None -> None,
+    Some(arr) -> scanFloatArrRange(arr, tbl.numRows),
+  }
 
 verified def firstAesCol(
-    layers: List Layer, baseTbl: PlotTable, baseAes: Aes,
-    pick: Aes -> Option String
+  layers: List Layer, baseTbl: PlotTable, baseAes: Aes,
+  pick: Aes -> Option String
 ): Option (PlotTable, String) = match pick(baseAes) {
-    Some(c) -> Some((baseTbl, c)),
-    None -> match layers {
-        Nil -> None,
-        Cons(l, rest) -> match pick(l.style.aes) {
-            Some(c) -> {
-                let tbl = match l.style.frame { Some(t) -> t, None -> baseTbl };
-                Some((tbl, c))
-            },
-            None -> firstAesCol(rest, baseTbl, baseAes, pick),
-        },
+  Some(c) -> Some((baseTbl, c)),
+  None -> match layers {
+    Nil -> None,
+    Cons(l, rest) -> match pick(l.style.aes) {
+      Some(c) -> {
+        let tbl = match l.style.frame { Some(t) -> t, None -> baseTbl };
+        Some((tbl, c))
+      },
+      None -> firstAesCol(rest, baseTbl, baseAes, pick),
     },
+  },
 }
 
 verified def buildColorGuideFor(
-    tbl: PlotTable, cname: String, cscale: ColorScaleSpec, fallbackTitle: Option String
+  tbl: PlotTable, cname: String, cscale: ColorScaleSpec, fallbackTitle: Option String
 ): ColorGuide = {
-    let title = match cscale.title {
-        Some(t) -> t,
-        None -> match fallbackTitle { Some(t) -> t, None -> cname },
-    };
-    if (isNumericCol(tbl, cname)) {
-        match scanColRange(tbl, cname) {
-            None -> ColorGuideNone,
-            Some((dLo, dHi)) -> {
-                let (lo, hi0) = match cscale.limits {
-                    Some((a, b)) -> (a, b),
-                    None -> (dLo, dHi),
-                };
-                let hi = if (hi0 <= lo) lo + 1.0 else hi0;
-                // Anchor diverging palettes at 0.0 when data spans zero and user didn't specify another midpoint
-                let mp = match cscale.midpoint {
-                    Some(m) -> Some(m),
-                    None -> if (isDivergingPalette(cscale.palette) && lo < 0.0 && hi > 0.0) Some(0.0) else None,
-                };
-                ColorGuideContinuous {
-                    colName: cname, title: title, lo: lo, hi: hi, midpoint: mp, palette: cscale.palette,
-                }
-            },
+  let title = match cscale.title {
+    Some(t) -> t,
+    None -> match fallbackTitle { Some(t) -> t, None -> cname },
+  };
+  if (isNumericCol(tbl, cname)) {
+    match scanColRange(tbl, cname) {
+      None -> ColorGuideNone,
+      Some((dLo, dHi)) -> {
+        let (lo, hi0) = match cscale.limits {
+          Some((a, b)) -> (a, b),
+          None -> (dLo, dHi),
+        };
+        let hi = if (hi0 <= lo) lo + 1.0 else hi0;
+        // Anchor diverging palettes at 0.0 when data spans zero and user didn't specify another midpoint
+        let mp = match cscale.midpoint {
+          Some(m) -> Some(m),
+          None -> if (isDivergingPalette(cscale.palette) && lo < 0.0 && hi > 0.0) Some(0.0) else None,
+        };
+        ColorGuideContinuous {
+          colName: cname, title: title, lo: lo, hi: hi, midpoint: mp, palette: cscale.palette,
         }
-    } else {
-        match colToStrings(tbl, cname) {
-            None -> ColorGuideNone,
-            Some(arr) -> {
-                let cats = distinctStrings(arr, tbl.numRows);
-                if (vecLen(cats) == 0) ColorGuideNone
-                else ColorGuideDiscrete { colName: cname, title: title, items: cats, palette: cscale.palette }
-            },
-        }
+      },
     }
+  } else {
+    match colToStrings(tbl, cname) {
+      None -> ColorGuideNone,
+      Some(arr) -> {
+        let cats = distinctStrings(arr, tbl.numRows);
+        if (vecLen(cats) == 0) ColorGuideNone
+        else ColorGuideDiscrete { colName: cname, title: title, items: cats, palette: cscale.palette }
+      },
+    }
+  }
 }
 
 pub verified def buildGuides(spec: PlotSpec): GuideBundle = {
-    let colHit = firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.color);
-    let fillHit = firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.fill);
-    let colorG = match colHit {
-        Some((tbl, c)) -> buildColorGuideFor(tbl, c, spec.colorScale, spec.labels.legendTitle),
-        None -> ColorGuideNone,
-    };
-    let fillG = match fillHit {
-        Some((tbl, f)) -> buildColorGuideFor(tbl, f, spec.fillScale, spec.labels.legendTitle),
-        None -> ColorGuideNone,
-    };
-    let sameCF = match (colHit, fillHit) {
-        (Some((_, c)), Some((_, f))) -> (c == f) && !spec.fillScaleExplicit,
-        _ -> false,
-    };
-    let sizeG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.size) {
-        None -> SizeGuideNone,
-        Some((tbl, sname)) -> match scanColRange(tbl, sname) {
-            None -> SizeGuideNone,
-            Some((lo, hi)) -> {
-                let (rMin, rMax) = spec.sizeRange;
-                SizeGuideActive { colName: sname, lo: lo, hi: if (hi <= lo) lo + 1.0 else hi, rMin: rMin, rMax: rMax }
-            },
-        },
-    };
-    let shapeG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.shape) {
-        None -> ShapeGuideNone,
-        Some((tbl, shname)) -> match colToStrings(tbl, shname) {
-            None -> ShapeGuideNone,
-            Some(arr) -> {
-                let cats = distinctStrings(arr, tbl.numRows);
-                if (vecLen(cats) == 0) ShapeGuideNone else ShapeGuideActive { colName: shname, items: cats }
-            },
-        },
-    };
-    let ltG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.linetype) {
-        None -> LinetypeGuideNone,
-        Some((tbl, ltname)) -> match colToStrings(tbl, ltname) {
-            None -> LinetypeGuideNone,
-            Some(arr) -> {
-                let cats = distinctStrings(arr, tbl.numRows);
-                if (vecLen(cats) == 0) LinetypeGuideNone else LinetypeGuideActive { colName: ltname, items: cats }
-            },
-        },
-    };
-    let alphaG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.alphaCol) {
-        None -> AlphaGuideNone,
-        Some((tbl, aname)) -> match scanColRange(tbl, aname) {
-            None -> AlphaGuideNone,
-            Some((lo, hi)) -> AlphaGuideActive { colName: aname, lo: lo, hi: if (hi <= lo) lo + 1.0 else hi },
-        },
-    };
-    MkGuides {
-        colorGuide: colorG, fillGuide: fillG, sameColorFill: sameCF,
-        sizeGuide: sizeG, shapeGuide: shapeG, linetypeGuide: ltG, alphaGuide: alphaG,
-    }
+  let colHit = firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.color);
+  let fillHit = firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.fill);
+  let colorG = match colHit {
+    Some((tbl, c)) -> buildColorGuideFor(tbl, c, spec.colorScale, spec.labels.legendTitle),
+    None -> ColorGuideNone,
+  };
+  let fillG = match fillHit {
+    Some((tbl, f)) -> buildColorGuideFor(tbl, f, spec.fillScale, spec.labels.legendTitle),
+    None -> ColorGuideNone,
+  };
+  let sameCF = match (colHit, fillHit) {
+    (Some((_, c)), Some((_, f))) -> (c == f) && !spec.fillScaleExplicit,
+    _ -> false,
+  };
+  let sizeG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.size) {
+    None -> SizeGuideNone,
+    Some((tbl, sname)) -> match scanColRange(tbl, sname) {
+      None -> SizeGuideNone,
+      Some((lo, hi)) -> {
+        let (rMin, rMax) = spec.sizeRange;
+        SizeGuideActive { colName: sname, lo: lo, hi: if (hi <= lo) lo + 1.0 else hi, rMin: rMin, rMax: rMax }
+      },
+    },
+  };
+  let shapeG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.shape) {
+    None -> ShapeGuideNone,
+    Some((tbl, shname)) -> match colToStrings(tbl, shname) {
+      None -> ShapeGuideNone,
+      Some(arr) -> {
+        let cats = distinctStrings(arr, tbl.numRows);
+        if (vecLen(cats) == 0) ShapeGuideNone else ShapeGuideActive { colName: shname, items: cats }
+      },
+    },
+  };
+  let ltG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.linetype) {
+    None -> LinetypeGuideNone,
+    Some((tbl, ltname)) -> match colToStrings(tbl, ltname) {
+      None -> LinetypeGuideNone,
+      Some(arr) -> {
+        let cats = distinctStrings(arr, tbl.numRows);
+        if (vecLen(cats) == 0) LinetypeGuideNone else LinetypeGuideActive { colName: ltname, items: cats }
+      },
+    },
+  };
+  let alphaG = match firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.alphaCol) {
+    None -> AlphaGuideNone,
+    Some((tbl, aname)) -> match scanColRange(tbl, aname) {
+      None -> AlphaGuideNone,
+      Some((lo, hi)) -> AlphaGuideActive { colName: aname, lo: lo, hi: if (hi <= lo) lo + 1.0 else hi },
+    },
+  };
+  MkGuides {
+    colorGuide: colorG, fillGuide: fillG, sameColorFill: sameCF,
+    sizeGuide: sizeG, shapeGuide: shapeG, linetypeGuide: ltG, alphaGuide: alphaG,
+  }
 }
 
 /// Map a continuous value `v` to `[0, 1]` respecting optional diverging `midpoint`.
 pub verified def mapContinuousColorT(v: Float, lo: Float, hi: Float, midpoint: Option Float): Float =
-    if (!isFinite(v) || hi <= lo) 0.5
-    else match midpoint {
-        None -> {
-            let t = (v - lo) / (hi - lo);
-            if (t < 0.0) 0.0 else if (t > 1.0) 1.0 else t
-        },
-        Some(mp) -> {
-            if (v <= mp) {
-                let denom = mp - lo;
-                if (denom <= 1.0e-12) 0.5
-                else {
-                    let t = 0.5 * (v - lo) / denom;
-                    if (t < 0.0) 0.0 else if (t > 0.5) 0.5 else t
-                }
-            } else {
-                let denom = hi - mp;
-                if (denom <= 1.0e-12) 0.5
-                else {
-                    let t = 0.5 + 0.5 * (v - mp) / denom;
-                    if (t < 0.5) 0.5 else if (t > 1.0) 1.0 else t
-                }
-            }
-        },
-    }
+  if (!isFinite(v) || hi <= lo) 0.5
+  else match midpoint {
+    None -> {
+      let t = (v - lo) / (hi - lo);
+      if (t < 0.0) 0.0 else if (t > 1.0) 1.0 else t
+    },
+    Some(mp) -> {
+      if (v <= mp) {
+        let denom = mp - lo;
+        if (denom <= 1.0e-12) 0.5
+        else {
+          let t = 0.5 * (v - lo) / denom;
+          if (t < 0.0) 0.0 else if (t > 0.5) 0.5 else t
+        }
+      } else {
+        let denom = hi - mp;
+        if (denom <= 1.0e-12) 0.5
+        else {
+          let t = 0.5 + 0.5 * (v - mp) / denom;
+          if (t < 0.5) 0.5 else if (t > 1.0) 1.0 else t
+        }
+      }
+    },
+  }
 
 pub verified def resolveAlpha(style: LayerStyle, ag: AlphaGuide, alphaNum: Option (MutArray Float), row: Int): Float =
-    match ag {
-        AlphaGuideActive { colName: _, lo, hi } -> match alphaNum {
-            Some(_) -> {
-                let v = optArrFloat(alphaNum, row, nanVal());
-                if (!isFinite(v) || hi <= lo) style.alpha
-                else {
-                    let t0 = (v - lo) / (hi - lo);
-                    let t = if (t0 < 0.0) 0.0 else if (t0 > 1.0) 1.0 else t0;
-                    (0.18 + 0.78 * t) * style.alpha
-                }
-            },
-            None -> style.alpha,
-        },
-        AlphaGuideNone -> style.alpha,
-    }
+  match ag {
+    AlphaGuideActive { colName: _, lo, hi } -> match alphaNum {
+      Some(_) -> {
+        let v = optArrFloat(alphaNum, row, nanVal());
+        if (!isFinite(v) || hi <= lo) style.alpha
+        else {
+          let t0 = (v - lo) / (hi - lo);
+          let t = if (t0 < 0.0) 0.0 else if (t0 > 1.0) 1.0 else t0;
+          (0.18 + 0.78 * t) * style.alpha
+        }
+      },
+      None -> style.alpha,
+    },
+    AlphaGuideNone -> style.alpha,
+  }
 
 pub verified def resolveFromGuide(
-    guide: ColorGuide,
-    strArr: Option (MutArray String),
-    numArr: Option (MutArray Float),
-    row: Int, fallbackIdx: Int, fallbackPal: PaletteKind, alphaVal: Float
+  guide: ColorGuide,
+  strArr: Option (MutArray String),
+  numArr: Option (MutArray Float),
+  row: Int, fallbackIdx: Int, fallbackPal: PaletteKind, alphaVal: Float
 ): Color = match guide {
-    ColorGuideDiscrete { colName: _, title: _, items, palette } -> match strArr {
-        Some(_) -> {
-            let lbl = optArrStr(strArr, row, "");
-            let idx = indexOfString(items, lbl);
-            withAlpha(pickDiscreteColorNamed(palette, lbl, if (idx < 0) fallbackIdx else idx), alphaVal)
-        },
-        None -> withAlpha(pickDiscreteColorNamed(fallbackPal, "", fallbackIdx), alphaVal),
+  ColorGuideDiscrete { colName: _, title: _, items, palette } -> match strArr {
+    Some(_) -> {
+      let lbl = optArrStr(strArr, row, "");
+      let idx = indexOfString(items, lbl);
+      withAlpha(pickDiscreteColorNamed(palette, lbl, if (idx < 0) fallbackIdx else idx), alphaVal)
     },
-    ColorGuideContinuous { colName: _, title: _, lo, hi, midpoint, palette } -> match numArr {
-        Some(_) -> {
-            let t = mapContinuousColorT(optArrFloat(numArr, row, nanVal()), lo, hi, midpoint);
-            withAlpha(pickContinuousColor(palette, t), alphaVal)
-        },
-        None -> withAlpha(pickDiscreteColorNamed(fallbackPal, "", fallbackIdx), alphaVal),
+    None -> withAlpha(pickDiscreteColorNamed(fallbackPal, "", fallbackIdx), alphaVal),
+  },
+  ColorGuideContinuous { colName: _, title: _, lo, hi, midpoint, palette } -> match numArr {
+    Some(_) -> {
+      let t = mapContinuousColorT(optArrFloat(numArr, row, nanVal()), lo, hi, midpoint);
+      withAlpha(pickContinuousColor(palette, t), alphaVal)
     },
-    ColorGuideNone -> withAlpha(pickDiscreteColorNamed(fallbackPal, "", fallbackIdx), alphaVal),
+    None -> withAlpha(pickDiscreteColorNamed(fallbackPal, "", fallbackIdx), alphaVal),
+  },
+  ColorGuideNone -> withAlpha(pickDiscreteColorNamed(fallbackPal, "", fallbackIdx), alphaVal),
 }
 
 pub verified def resolveColor(
-    style: LayerStyle, guides: GuideBundle,
-    cStr: Option (MutArray String), cNum: Option (MutArray Float),
-    fStr: Option (MutArray String), fNum: Option (MutArray Float),
-    row: Int, fallbackIdx: Int, pal: PaletteKind, alphaVal: Float
+  style: LayerStyle, guides: GuideBundle,
+  cStr: Option (MutArray String), cNum: Option (MutArray Float),
+  fStr: Option (MutArray String), fNum: Option (MutArray Float),
+  row: Int, fallbackIdx: Int, pal: PaletteKind, alphaVal: Float
 ): Color = match style.color {
-    Some(c) -> withAlpha(c, alphaVal),
-    None -> match guides.colorGuide {
-        ColorGuideNone -> match guides.fillGuide {
-            ColorGuideNone -> withAlpha(pickDiscreteColorNamed(pal, "", fallbackIdx), alphaVal),
-            _ -> resolveFromGuide(guides.fillGuide, fStr, fNum, row, fallbackIdx, pal, alphaVal),
-        },
-        _ -> resolveFromGuide(guides.colorGuide, cStr, cNum, row, fallbackIdx, pal, alphaVal),
+  Some(c) -> withAlpha(c, alphaVal),
+  None -> match guides.colorGuide {
+    ColorGuideNone -> match guides.fillGuide {
+      ColorGuideNone -> withAlpha(pickDiscreteColorNamed(pal, "", fallbackIdx), alphaVal),
+      _ -> resolveFromGuide(guides.fillGuide, fStr, fNum, row, fallbackIdx, pal, alphaVal),
     },
+    _ -> resolveFromGuide(guides.colorGuide, cStr, cNum, row, fallbackIdx, pal, alphaVal),
+  },
 }
 
 pub verified def resolveFill(
-    style: LayerStyle, guides: GuideBundle,
-    cStr: Option (MutArray String), cNum: Option (MutArray Float),
-    fStr: Option (MutArray String), fNum: Option (MutArray Float),
-    row: Int, fallbackIdx: Int, pal: PaletteKind, alphaVal: Float
+  style: LayerStyle, guides: GuideBundle,
+  cStr: Option (MutArray String), cNum: Option (MutArray Float),
+  fStr: Option (MutArray String), fNum: Option (MutArray Float),
+  row: Int, fallbackIdx: Int, pal: PaletteKind, alphaVal: Float
 ): Color = match style.fill {
+  Some(c) -> withAlpha(c, alphaVal),
+  None -> match style.color {
     Some(c) -> withAlpha(c, alphaVal),
-    None -> match style.color {
-        Some(c) -> withAlpha(c, alphaVal),
-        None -> match guides.fillGuide {
-            ColorGuideNone -> resolveFromGuide(guides.colorGuide, cStr, cNum, row, fallbackIdx, pal, alphaVal),
-            _ -> resolveFromGuide(guides.fillGuide, fStr, fNum, row, fallbackIdx, pal, alphaVal),
-        },
+    None -> match guides.fillGuide {
+      ColorGuideNone -> resolveFromGuide(guides.colorGuide, cStr, cNum, row, fallbackIdx, pal, alphaVal),
+      _ -> resolveFromGuide(guides.fillGuide, fStr, fNum, row, fallbackIdx, pal, alphaVal),
     },
+  },
 }
 
 pub verified def resolveSize(style: LayerStyle, sg: SizeGuide, szNum: Option (MutArray Float), row: Int): Float =
-    match sg {
-        SizeGuideActive { colName: _, lo, hi, rMin, rMax } -> match szNum {
-            Some(_) -> {
-                let v = optArrFloat(szNum, row, nanVal());
-                if (!isFinite(v) || hi <= lo) style.size
-                else {
-                    let t0 = (v - lo) / (hi - lo);
-                    let t = if (t0 < 0.0) 0.0 else if (t0 > 1.0) 1.0 else t0;
-                    rMin + (rMax - rMin) * t
-                }
-            },
-            None -> style.size,
-        },
-        SizeGuideNone -> style.size,
-    }
+  match sg {
+    SizeGuideActive { colName: _, lo, hi, rMin, rMax } -> match szNum {
+      Some(_) -> {
+        let v = optArrFloat(szNum, row, nanVal());
+        if (!isFinite(v) || hi <= lo) style.size
+        else {
+          let t0 = (v - lo) / (hi - lo);
+          let t = if (t0 < 0.0) 0.0 else if (t0 > 1.0) 1.0 else t0;
+          rMin + (rMax - rMin) * t
+        }
+      },
+      None -> style.size,
+    },
+    SizeGuideNone -> style.size,
+  }
 
 pub verified def resolveShape(style: LayerStyle, shg: ShapeGuide, shStr: Option (MutArray String), row: Int): PointShape =
-    match style.shape {
-        Some(sh) -> sh,
-        None -> match shg {
-            ShapeGuideActive { colName: _, items } -> match shStr {
-                Some(_) -> {
-                    let idx = indexOfString(items, optArrStr(shStr, row, ""));
-                    pickPointShape(if (idx < 0) 0 else idx)
-                },
-                None -> pickPointShape(0),
-            },
-            ShapeGuideNone -> pickPointShape(0),
+  match style.shape {
+    Some(sh) -> sh,
+    None -> match shg {
+      ShapeGuideActive { colName: _, items } -> match shStr {
+        Some(_) -> {
+          let idx = indexOfString(items, optArrStr(shStr, row, ""));
+          pickPointShape(if (idx < 0) 0 else idx)
         },
-    }
+        None -> pickPointShape(0),
+      },
+      ShapeGuideNone -> pickPointShape(0),
+    },
+  }
 
 pub verified def resolveLineStyle(style: LayerStyle, ltg: LinetypeGuide, ltStr: Option (MutArray String), row: Int): LineStyle =
-    match ltg {
-        LinetypeGuideActive { colName: _, items } -> match ltStr {
-            Some(_) -> {
-                let idx = indexOfString(items, optArrStr(ltStr, row, ""));
-                pickLineStyle(if (idx < 0) 0 else idx)
-            },
-            None -> style.lineStyle,
-        },
-        LinetypeGuideNone -> style.lineStyle,
-    }
+  match ltg {
+    LinetypeGuideActive { colName: _, items } -> match ltStr {
+      Some(_) -> {
+        let idx = indexOfString(items, optArrStr(ltStr, row, ""));
+        pickLineStyle(if (idx < 0) 0 else idx)
+      },
+      None -> style.lineStyle,
+    },
+    LinetypeGuideNone -> style.lineStyle,
+  }
 
 // ---- Row-Indexed Float Gather Helper ----
 
 pub verified def gatherFloatRows(arr: MutArray Float, rows: Vec Int): (MutArray Float, Int) = {
-    let n0 = vecLen(rows);
-    let n = if (n0 <= 0) 0 else n0;
-    let sub = arrayNew(if (n > 0) n else 1, nanVal());
-    let i = cellNew(0);
-    while (cellGet(i) < n)
-        invariant 0 <= cellGet(i) && cellGet(i) <= n
-        decreases n - cellGet(i)
-    {
-        let k = cellGet(i);
-        arraySet(sub, k, safeArrFloat(arr, vecGetOr(rows, k, 0), nanVal()));
-        cellSet(i, k + 1)
-    };
-    (sub, n)
+  let n0 = vecLen(rows);
+  let n = if (n0 <= 0) 0 else n0;
+  let sub = arrayNew(if (n > 0) n else 1, nanVal());
+  let i = cellNew(0);
+  while (cellGet(i) < n)
+    invariant 0 <= cellGet(i) && cellGet(i) <= n
+    decreases n - cellGet(i)
+  {
+    let k = cellGet(i);
+    arraySet(sub, k, safeArrFloat(arr, vecGetOr(rows, k, 0), nanVal()));
+    cellSet(i, k + 1)
+  };
+  (sub, n)
 }
 
 // ---- Minimum Positive Adjacent Step (for Continuous Tile / Bar / Candle Widths) ----
 
 pub verified def computeMinPositiveStep(arr: MutArray Float, rows: Vec Int): Float = {
-    let n0 = vecLen(rows);
-    let n = if (n0 <= 0) 0 else n0;
-    if (n < 2) 1.0
+  let n0 = vecLen(rows);
+  let n = if (n0 <= 0) 0 else n0;
+  if (n < 2) 1.0
+  else {
+    let vals = arrayNew(n, 0.0);
+    let cnt = cellNew(0);
+    let i = cellNew(0);
+    while (cellGet(i) < n)
+      invariant 0 <= cellGet(i) && cellGet(i) <= n
+      decreases n - cellGet(i)
+    {
+      let k = cellGet(i);
+      let v = safeArrFloat(arr, vecGetOr(rows, k, 0), nanVal());
+      let c = cellGet(cnt);
+      if (isFinite(v) && c >= 0 && c < n) {
+        arraySet(vals, c, v);
+        cellSet(cnt, c + 1)
+      } else ();
+      cellSet(i, k + 1)
+    };
+    let m0 = cellGet(cnt);
+    let m = if (m0 <= 0) 0 else if (m0 > n) n else m0;
+    if (m < 2) 1.0
     else {
-        let vals = arrayNew(n, 0.0);
-        let cnt = cellNew(0);
-        let i = cellNew(0);
-        while (cellGet(i) < n)
-            invariant 0 <= cellGet(i) && cellGet(i) <= n
-            decreases n - cellGet(i)
-        {
-            let k = cellGet(i);
-            let v = safeArrFloat(arr, vecGetOr(rows, k, 0), nanVal());
-            let c = cellGet(cnt);
-            if (isFinite(v) && c >= 0 && c < n) {
-                arraySet(vals, c, v);
-                cellSet(cnt, c + 1)
-            } else ();
-            cellSet(i, k + 1)
-        };
-        let m0 = cellGet(cnt);
-        let m = if (m0 <= 0) 0 else if (m0 > n) n else m0;
-        if (m < 2) 1.0
-        else {
-            sortFloats(vals, m);
-            let best = cellNew(nanVal());
-            let j = cellNew(1);
-            while (cellGet(j) < m)
-                invariant 1 <= cellGet(j) && cellGet(j) <= m
-                decreases m - cellGet(j)
-            {
-                let idx = cellGet(j);
-                let d = arrayGet(vals, idx) - arrayGet(vals, idx - 1);
-                if (d > 1.0e-9) {
-                    if (isNan(cellGet(best)) || d < cellGet(best)) cellSet(best, d) else ()
-                } else ();
-                cellSet(j, idx + 1)
-            };
-            if (isNan(cellGet(best))) 1.0 else cellGet(best)
-        }
+      sortFloats(vals, m);
+      let best = cellNew(nanVal());
+      let j = cellNew(1);
+      while (cellGet(j) < m)
+        invariant 1 <= cellGet(j) && cellGet(j) <= m
+        decreases m - cellGet(j)
+      {
+        let idx = cellGet(j);
+        let d = arrayGet(vals, idx) - arrayGet(vals, idx - 1);
+        if (d > 1.0e-9) {
+          if (isNan(cellGet(best)) || d < cellGet(best)) cellSet(best, d) else ()
+        } else ();
+        cellSet(j, idx + 1)
+      };
+      if (isNan(cellGet(best))) 1.0 else cellGet(best)
     }
+  }
 }
 
 // ---- Helpers for Layer Domain Scanning ----
 
 pub verified def layerHasHist(layers: List Layer): Bool = match layers {
-    Nil -> false,
-    Cons(l, rest) -> match l.kind { GeomHist -> true, _ -> layerHasHist(rest) },
+  Nil -> false,
+  Cons(l, rest) -> match l.kind { GeomHist -> true, _ -> layerHasHist(rest) },
 }
 
 pub verified def layerHasBar(layers: List Layer): Bool = match layers {
-    Nil -> false,
-    Cons(l, rest) -> match l.kind { GeomBar -> true, _ -> layerHasBar(rest) },
+  Nil -> false,
+  Cons(l, rest) -> match l.kind { GeomBar -> true, _ -> layerHasBar(rest) },
 }
 
 pub verified def layerHasDensity(layers: List Layer): Bool = match layers {
-    Nil -> false,
-    Cons(l, rest) -> match l.kind { GeomDensity -> true, _ -> layerHasDensity(rest) },
+  Nil -> false,
+  Cons(l, rest) -> match l.kind { GeomDensity -> true, _ -> layerHasDensity(rest) },
 }
 
 pub verified def layerHasEcdf(layers: List Layer): Bool = match layers {
-    Nil -> false,
-    Cons(l, rest) -> match l.kind { GeomEcdf -> true, _ -> layerHasEcdf(rest) },
+  Nil -> false,
+  Cons(l, rest) -> match l.kind { GeomEcdf -> true, _ -> layerHasEcdf(rest) },
 }
 
 pub verified def layerHasQq(layers: List Layer): Bool = match layers {
-    Nil -> false,
-    Cons(l, rest) -> match l.kind { GeomQq -> true, _ -> layerHasQq(rest) },
+  Nil -> false,
+  Cons(l, rest) -> match l.kind { GeomQq -> true, _ -> layerHasQq(rest) },
 }
 
 pub verified def layerNeedsZeroY(layers: List Layer): Bool = match layers {
-    Nil -> false,
-    Cons(l, rest) ->
-        if (l.style.useSecY) layerNeedsZeroY(rest)
-        else match l.kind {
-            GeomCol -> true,
-            GeomBar -> true,
-            GeomHist -> true,
-            GeomArea -> true,
-            GeomDensity -> true,
-            _ -> layerNeedsZeroY(rest),
-        },
+  Nil -> false,
+  Cons(l, rest) ->
+    if (l.style.useSecY) layerNeedsZeroY(rest)
+    else match l.kind {
+      GeomCol -> true,
+      GeomBar -> true,
+      GeomHist -> true,
+      GeomArea -> true,
+      GeomDensity -> true,
+      _ -> layerNeedsZeroY(rest),
+    },
 }
 
 verified def layerHasFillPos(layers: List Layer): Bool = match layers {
-    Nil -> false,
-    Cons(l, rest) ->
-        if (l.style.useSecY) layerHasFillPos(rest)
-        else match l.style.position {
-            PosFill -> true,
-            _ -> layerHasFillPos(rest),
-        },
+  Nil -> false,
+  Cons(l, rest) ->
+    if (l.style.useSecY) layerHasFillPos(rest)
+    else match l.style.position {
+      PosFill -> true,
+      _ -> layerHasFillPos(rest),
+    },
 }
 
 verified def updateWithTransformGuard(tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float, v: Float): Void =
-    if (isFinite(v)) {
-        match tr {
-            TransLog10 -> if (v > 0.0) updateRange(has, lo, hi, v) else (),
-            _ -> updateRange(has, lo, hi, v),
-        }
-    } else ()
+  if (isFinite(v)) {
+    match tr {
+      TransLog10 -> if (v > 0.0) updateRange(has, lo, hi, v) else (),
+      _ -> updateRange(has, lo, hi, v),
+    }
+  } else ()
 
 verified def buildContScale(
-    tr: ScaleTransform, lo: Float, hi: Float,
-    padLoRatio: Float, padHiRatio: Float,
-    customBreaks: Option (List Float), customFmt: Option TickFormat,
-    viewportLim: Option (Float, Float)
+  tr: ScaleTransform, lo: Float, hi: Float,
+  padLoRatio: Float, padHiRatio: Float,
+  customBreaks: Option (List Float), customFmt: Option TickFormat,
+  viewportLim: Option (Float, Float)
 ): AxisScale = {
-    let (vLo, vHi) = match viewportLim { Some((a, b)) -> (a, b), None -> (lo, hi) };
-    match tr {
-        TransLog10 -> {
-            let ts = niceLog10Ticks(vLo, vHi);
-            let ticks = match customBreaks {
-                Some(bs) -> mapBreaks(tr, bs),
-                None -> ts.ticks,
-            };
-            let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
-            ScaleCont { lo: ts.lo, hi: ts.hi, ticks: ticks, trans: TransLog10, fmt: fmt }
-        },
-        TransSymlog(lt) -> {
-            let ts = niceSymlogTicks(vLo, vHi, lt);
-            let ticks = match customBreaks {
-                Some(bs) -> mapBreaks(tr, bs),
-                None -> ts.ticks,
-            };
-            let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
-            ScaleCont { lo: ts.lo, hi: ts.hi, ticks: ticks, trans: TransSymlog(lt), fmt: fmt }
-        },
-        TransTime -> {
-            let span = vHi - vLo;
-            let padLo = if (span > 0.0) span * padLoRatio else 43200.0;
-            let padHi = if (span > 0.0) span * padHiRatio else 43200.0;
-            let ts = niceTimeTicks(vLo, vHi, 5);
-            let ticks = match customBreaks { Some(bs) -> bs, None -> ts.ticks };
-            let fmt = match customFmt { Some(f) -> f, None -> ts.autoFmt };
-            ScaleCont { lo: vLo - padLo, hi: vHi + padHi, ticks: ticks, trans: TransTime, fmt: fmt }
-        },
-        TransReverse -> {
-            // Transformed domain is [-vHi, -vLo]; ticks are negated data ticks
-            let ts = niceTicks(vLo, vHi, 5);
-            let tLo0 = applyTransform(TransReverse, vHi);
-            let tHi0 = applyTransform(TransReverse, vLo);
-            let span = tHi0 - tLo0;
-            let padLo = if (span > 0.0) span * padLoRatio else 0.5;
-            let padHi = if (span > 0.0) span * padHiRatio else 0.5;
-            let ticks = match customBreaks {
-                Some(bs) -> mapBreaks(TransReverse, bs),
-                None -> mapBreaks(TransReverse, ts.ticks),
-            };
-            let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
-            ScaleCont { lo: tLo0 - padLo, hi: tHi0 + padHi, ticks: ticks, trans: TransReverse, fmt: fmt }
-        },
-        TransSqrt -> {
-            let ts = niceTicks(vLo, vHi, 5);
-            let tLo0 = applyTransform(TransSqrt, vLo);
-            let tHi0 = applyTransform(TransSqrt, vHi);
-            let span = tHi0 - tLo0;
-            let padLo = if (span > 0.0) span * padLoRatio else 0.5;
-            let padHi = if (span > 0.0) span * padHiRatio else 0.5;
-            let ticks = match customBreaks {
-                Some(bs) -> mapBreaks(TransSqrt, bs),
-                None -> mapBreaks(TransSqrt, ts.ticks),
-            };
-            let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
-            ScaleCont { lo: tLo0 - padLo, hi: tHi0 + padHi, ticks: ticks, trans: TransSqrt, fmt: fmt }
-        },
-        TransLinear -> {
-            let span = vHi - vLo;
-            let padLo = if (span > 0.0) span * padLoRatio else 0.5;
-            let padHi = if (span > 0.0) span * padHiRatio else 0.5;
-            let ts = niceTicks(vLo, vHi, 5);
-            let ticks = match customBreaks { Some(bs) -> bs, None -> ts.ticks };
-            let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
-            ScaleCont { lo: vLo - padLo, hi: vHi + padHi, ticks: ticks, trans: TransLinear, fmt: fmt }
-        },
-    }
+  let (vLo, vHi) = match viewportLim { Some((a, b)) -> (a, b), None -> (lo, hi) };
+  match tr {
+    TransLog10 -> {
+      let ts = niceLog10Ticks(vLo, vHi);
+      let ticks = match customBreaks {
+        Some(bs) -> mapBreaks(tr, bs),
+        None -> ts.ticks,
+      };
+      let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
+      ScaleCont { lo: ts.lo, hi: ts.hi, ticks: ticks, trans: TransLog10, fmt: fmt }
+    },
+    TransSymlog(lt) -> {
+      let ts = niceSymlogTicks(vLo, vHi, lt);
+      let ticks = match customBreaks {
+        Some(bs) -> mapBreaks(tr, bs),
+        None -> ts.ticks,
+      };
+      let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
+      ScaleCont { lo: ts.lo, hi: ts.hi, ticks: ticks, trans: TransSymlog(lt), fmt: fmt }
+    },
+    TransTime -> {
+      let span = vHi - vLo;
+      let padLo = if (span > 0.0) span * padLoRatio else 43200.0;
+      let padHi = if (span > 0.0) span * padHiRatio else 43200.0;
+      let ts = niceTimeTicks(vLo, vHi, 5);
+      let ticks = match customBreaks { Some(bs) -> bs, None -> ts.ticks };
+      let fmt = match customFmt { Some(f) -> f, None -> ts.autoFmt };
+      ScaleCont { lo: vLo - padLo, hi: vHi + padHi, ticks: ticks, trans: TransTime, fmt: fmt }
+    },
+    TransReverse -> {
+      // Transformed domain is [-vHi, -vLo]; ticks are negated data ticks
+      let ts = niceTicks(vLo, vHi, 5);
+      let tLo0 = applyTransform(TransReverse, vHi);
+      let tHi0 = applyTransform(TransReverse, vLo);
+      let span = tHi0 - tLo0;
+      let padLo = if (span > 0.0) span * padLoRatio else 0.5;
+      let padHi = if (span > 0.0) span * padHiRatio else 0.5;
+      let ticks = match customBreaks {
+        Some(bs) -> mapBreaks(TransReverse, bs),
+        None -> mapBreaks(TransReverse, ts.ticks),
+      };
+      let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
+      ScaleCont { lo: tLo0 - padLo, hi: tHi0 + padHi, ticks: ticks, trans: TransReverse, fmt: fmt }
+    },
+    TransSqrt -> {
+      let ts = niceTicks(vLo, vHi, 5);
+      let tLo0 = applyTransform(TransSqrt, vLo);
+      let tHi0 = applyTransform(TransSqrt, vHi);
+      let span = tHi0 - tLo0;
+      let padLo = if (span > 0.0) span * padLoRatio else 0.5;
+      let padHi = if (span > 0.0) span * padHiRatio else 0.5;
+      let ticks = match customBreaks {
+        Some(bs) -> mapBreaks(TransSqrt, bs),
+        None -> mapBreaks(TransSqrt, ts.ticks),
+      };
+      let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
+      ScaleCont { lo: tLo0 - padLo, hi: tHi0 + padHi, ticks: ticks, trans: TransSqrt, fmt: fmt }
+    },
+    TransLinear -> {
+      let span = vHi - vLo;
+      let padLo = if (span > 0.0) span * padLoRatio else 0.5;
+      let padHi = if (span > 0.0) span * padHiRatio else 0.5;
+      let ts = niceTicks(vLo, vHi, 5);
+      let ticks = match customBreaks { Some(bs) -> bs, None -> ts.ticks };
+      let fmt = match customFmt { Some(f) -> f, None -> FmtAuto };
+      ScaleCont { lo: vLo - padLo, hi: vHi + padHi, ticks: ticks, trans: TransLinear, fmt: fmt }
+    },
+  }
 }
 
 verified def mapBreaks(tr: ScaleTransform, bs: List Float): List Float = match bs {
-    Nil -> Nil,
-    Cons(h, t) -> {
-        let tv = applyTransform(tr, h);
-        if (isFinite(tv)) Cons(tv, mapBreaks(tr, t)) else mapBreaks(tr, t)
-    },
+  Nil -> Nil,
+  Cons(h, t) -> {
+    let tv = applyTransform(tr, h);
+    if (isFinite(tv)) Cons(tv, mapBreaks(tr, t)) else mapBreaks(tr, t)
+  },
 }
 
 // ---- X Scale Computation (Multi-Layer, Auto-Time, Q-Q, KDE, Vline, Annotate) ----
 
 verified def firstXInfo(spec: PlotSpec): Option (PlotTable, String) =
-    firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.x)
+  firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.x)
 
 verified def scanFloatColWithRows(
-    tbl: PlotTable, rows: Vec Int, optName: Option String,
-    tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float
+  tbl: PlotTable, rows: Vec Int, optName: Option String,
+  tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float
 ): Void = match optName {
+  None -> (),
+  Some(cn) -> match colToFloats(tbl, cn) {
     None -> (),
-    Some(cn) -> match colToFloats(tbl, cn) {
-        None -> (),
-        Some(arr) -> {
-            let n = vecLen(rows);
-            let i = cellNew(0);
-            while (cellGet(i) < n) {
-                let k = cellGet(i);
-                updateWithTransformGuard(tr, has, lo, hi, safeArrFloat(arr, vecGetOr(rows, k, 0), nanVal()));
-                cellSet(i, k + 1)
-            }
-        },
+    Some(arr) -> {
+      let n = vecLen(rows);
+      let i = cellNew(0);
+      while (cellGet(i) < n) {
+        let k = cellGet(i);
+        updateWithTransformGuard(tr, has, lo, hi, safeArrFloat(arr, vecGetOr(rows, k, 0), nanVal()));
+        cellSet(i, k + 1)
+      }
     },
+  },
 }
 
 def scanLayerXBounds(
-    spec: PlotSpec, layers: List Layer, flt: FacetFilter,
-    tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float
+  spec: PlotSpec, layers: List Layer, flt: FacetFilter,
+  tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float
 ): Void = match layers {
-    Nil -> (),
-    Cons(l, rest) -> {
-        let tbl = match l.style.frame { Some(t) -> t, None -> spec.frame };
-        let rows = collectRowsForTable(tbl, flt);
-        let effAes = mergeAes(l.style.aes, spec.aes);
-        match l.kind {
-            GeomVline(xv) -> updateWithTransformGuard(tr, has, lo, hi, xv),
-            GeomAnnotate(ann) -> match ann {
-                AnnotText { x, y: _, text: _ } -> updateWithTransformGuard(tr, has, lo, hi, x),
-                AnnotRect { xmin, xmax, ymin: _, ymax: _ } -> {
-                    updateWithTransformGuard(tr, has, lo, hi, xmin);
-                    updateWithTransformGuard(tr, has, lo, hi, xmax)
-                },
-                AnnotSegment { x, y: _, xend, yend: _, arrow: _ } -> {
-                    updateWithTransformGuard(tr, has, lo, hi, x);
-                    updateWithTransformGuard(tr, has, lo, hi, xend)
-                },
+  Nil -> (),
+  Cons(l, rest) -> {
+    let tbl = match l.style.frame { Some(t) -> t, None -> spec.frame };
+    let rows = collectRowsForTable(tbl, flt);
+    let effAes = mergeAes(l.style.aes, spec.aes);
+    match l.kind {
+      GeomVline(xv) -> updateWithTransformGuard(tr, has, lo, hi, xv),
+      GeomAnnotate(ann) -> match ann {
+        AnnotText { x, y: _, text: _ } -> updateWithTransformGuard(tr, has, lo, hi, x),
+        AnnotRect { xmin, xmax, ymin: _, ymax: _ } -> {
+          updateWithTransformGuard(tr, has, lo, hi, xmin);
+          updateWithTransformGuard(tr, has, lo, hi, xmax)
+        },
+        AnnotSegment { x, y: _, xend, yend: _, arrow: _ } -> {
+          updateWithTransformGuard(tr, has, lo, hi, x);
+          updateWithTransformGuard(tr, has, lo, hi, xend)
+        },
+      },
+      GeomDensity -> {
+        match effAes.x {
+          None -> (),
+          Some(xn) -> match colToFloats(tbl, xn) {
+            None -> (),
+            Some(arr) -> {
+              let (sub, n) = gatherFloatRows(arr, rows);
+              let kde = computeKde(sub, n, 48, l.style.bwAdjust);
+              let k = cellNew(0);
+              while (cellGet(k) < vecLen(kde)) {
+                let idx = cellGet(k);
+                let pt = vecGetOr(kde, idx, MkDensityPt { x: 0.0, density: 0.0 });
+                updateWithTransformGuard(tr, has, lo, hi, pt.x);
+                cellSet(k, idx + 1)
+              }
             },
-            GeomDensity -> {
-                match effAes.x {
-                    None -> (),
-                    Some(xn) -> match colToFloats(tbl, xn) {
-                        None -> (),
-                        Some(arr) -> {
-                            let (sub, n) = gatherFloatRows(arr, rows);
-                            let kde = computeKde(sub, n, 48, l.style.bwAdjust);
-                            let k = cellNew(0);
-                            while (cellGet(k) < vecLen(kde)) {
-                                let idx = cellGet(k);
-                                let pt = vecGetOr(kde, idx, MkDensityPt { x: 0.0, density: 0.0 });
-                                updateWithTransformGuard(tr, has, lo, hi, pt.x);
-                                cellSet(k, idx + 1)
-                            }
-                        },
-                    },
-                }
+          },
+        }
+      },
+      GeomQq -> {
+        let sampleCol = match effAes.y { Some(c) -> Some(c), None -> effAes.x };
+        match sampleCol {
+          None -> (),
+          Some(sn) -> match colToFloats(tbl, sn) {
+            None -> (),
+            Some(arr) -> {
+              let (sub, n) = gatherFloatRows(arr, rows);
+              let qqs = computeQq(sub, n);
+              let k = cellNew(0);
+              while (cellGet(k) < vecLen(qqs)) {
+                let idx = cellGet(k);
+                let pt = vecGetOr(qqs, idx, MkQqPt { theoretical: 0.0, sample: 0.0 });
+                updateWithTransformGuard(tr, has, lo, hi, pt.theoretical);
+                cellSet(k, idx + 1)
+              }
             },
-            GeomQq -> {
-                let sampleCol = match effAes.y { Some(c) -> Some(c), None -> effAes.x };
-                match sampleCol {
-                    None -> (),
-                    Some(sn) -> match colToFloats(tbl, sn) {
-                        None -> (),
-                        Some(arr) -> {
-                            let (sub, n) = gatherFloatRows(arr, rows);
-                            let qqs = computeQq(sub, n);
-                            let k = cellNew(0);
-                            while (cellGet(k) < vecLen(qqs)) {
-                                let idx = cellGet(k);
-                                let pt = vecGetOr(qqs, idx, MkQqPt { theoretical: 0.0, sample: 0.0 });
-                                updateWithTransformGuard(tr, has, lo, hi, pt.theoretical);
-                                cellSet(k, idx + 1)
-                            }
-                        },
-                    },
-                }
-            },
-            _ -> {
-                scanFloatColWithRows(tbl, rows, effAes.x, tr, has, lo, hi);
-                scanFloatColWithRows(tbl, rows, effAes.xmin, tr, has, lo, hi);
-                scanFloatColWithRows(tbl, rows, effAes.xmax, tr, has, lo, hi);
-                scanFloatColWithRows(tbl, rows, effAes.xend, tr, has, lo, hi)
-            },
-        };
-        scanLayerXBounds(spec, rest, flt, tr, has, lo, hi)
-    },
+          },
+        }
+      },
+      _ -> {
+        scanFloatColWithRows(tbl, rows, effAes.x, tr, has, lo, hi);
+        scanFloatColWithRows(tbl, rows, effAes.xmin, tr, has, lo, hi);
+        scanFloatColWithRows(tbl, rows, effAes.xmax, tr, has, lo, hi);
+        scanFloatColWithRows(tbl, rows, effAes.xend, tr, has, lo, hi)
+      },
+    };
+    scanLayerXBounds(spec, rest, flt, tr, has, lo, hi)
+  },
 }
 
 pub def computeXScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
-    let cartXLim = match spec.coord {
-        CoordCartesian { flip: _, xLim, yLim: _, fixedRatio: _ } -> xLim,
-        _ -> None,
-    };
-    if (layerHasQq(spec.layers)) {
+  let cartXLim = match spec.coord {
+    CoordCartesian { flip: _, xLim, yLim: _, fixedRatio: _ } -> xLim,
+    _ -> None,
+  };
+  if (layerHasQq(spec.layers)) {
+    let has = cellNew(false);
+    let lo = cellNew(0.0);
+    let hi = cellNew(0.0);
+    scanLayerXBounds(spec, spec.layers, flt, TransLinear, has, lo, hi);
+    match spec.xLim { Some((a, b)) -> { cellSet(lo, a); cellSet(hi, b); cellSet(has, true) }, None -> () };
+    if (!cellGet(has)) ScaleCont { lo: -3.0, hi: 3.0, ticks: [-2.0, -1.0, 0.0, 1.0, 2.0], trans: TransLinear, fmt: FmtAuto }
+    else buildContScale(TransLinear, cellGet(lo), cellGet(hi), 0.05, 0.05, spec.xBreaks, spec.xFormat, cartXLim)
+  } else match firstXInfo(spec) {
+    None -> {
+      // Check xmin/xmax/vline/annotate even if aes.x is None
+      let has = cellNew(false);
+      let lo = cellNew(0.0);
+      let hi = cellNew(0.0);
+      scanLayerXBounds(spec, spec.layers, flt, spec.xTrans, has, lo, hi);
+      match spec.xLim { Some((a, b)) -> { cellSet(lo, a); cellSet(hi, b); cellSet(has, true) }, None -> () };
+      if (!cellGet(has)) ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 0.5, 1.0], trans: TransLinear, fmt: FmtAuto }
+      else buildContScale(spec.xTrans, cellGet(lo), cellGet(hi), 0.05, 0.05, spec.xBreaks, spec.xFormat, cartXLim)
+    },
+    Some((tbl, xn)) -> {
+      if (!isNumericCol(tbl, xn)) {
+        match colToStrings(tbl, xn) {
+          Some(arr) -> ScaleDisc { cats: distinctStrings(arr, tbl.numRows) },
+          None -> ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 1.0], trans: TransLinear, fmt: FmtAuto },
+        }
+      } else {
+        let effTrans = match spec.xTrans {
+          TransLinear -> if (isTimeCol(tbl, xn)) TransTime else TransLinear,
+          other -> other,
+        };
         let has = cellNew(false);
         let lo = cellNew(0.0);
         let hi = cellNew(0.0);
-        scanLayerXBounds(spec, spec.layers, flt, TransLinear, has, lo, hi);
+        scanLayerXBounds(spec, spec.layers, flt, effTrans, has, lo, hi);
         match spec.xLim { Some((a, b)) -> { cellSet(lo, a); cellSet(hi, b); cellSet(has, true) }, None -> () };
-        if (!cellGet(has)) ScaleCont { lo: -3.0, hi: 3.0, ticks: [-2.0, -1.0, 0.0, 1.0, 2.0], trans: TransLinear, fmt: FmtAuto }
-        else buildContScale(TransLinear, cellGet(lo), cellGet(hi), 0.05, 0.05, spec.xBreaks, spec.xFormat, cartXLim)
-    } else match firstXInfo(spec) {
-        None -> {
-            // Check xmin/xmax/vline/annotate even if aes.x is None
-            let has = cellNew(false);
-            let lo = cellNew(0.0);
-            let hi = cellNew(0.0);
-            scanLayerXBounds(spec, spec.layers, flt, spec.xTrans, has, lo, hi);
-            match spec.xLim { Some((a, b)) -> { cellSet(lo, a); cellSet(hi, b); cellSet(has, true) }, None -> () };
-            if (!cellGet(has)) ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 0.5, 1.0], trans: TransLinear, fmt: FmtAuto }
-            else buildContScale(spec.xTrans, cellGet(lo), cellGet(hi), 0.05, 0.05, spec.xBreaks, spec.xFormat, cartXLim)
-        },
-        Some((tbl, xn)) -> {
-            if (!isNumericCol(tbl, xn)) {
-                match colToStrings(tbl, xn) {
-                    Some(arr) -> ScaleDisc { cats: distinctStrings(arr, tbl.numRows) },
-                    None -> ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 1.0], trans: TransLinear, fmt: FmtAuto },
-                }
-            } else {
-                let effTrans = match spec.xTrans {
-                    TransLinear -> if (isTimeCol(tbl, xn)) TransTime else TransLinear,
-                    other -> other,
-                };
-                let has = cellNew(false);
-                let lo = cellNew(0.0);
-                let hi = cellNew(0.0);
-                scanLayerXBounds(spec, spec.layers, flt, effTrans, has, lo, hi);
-                match spec.xLim { Some((a, b)) -> { cellSet(lo, a); cellSet(hi, b); cellSet(has, true) }, None -> () };
-                if (!cellGet(has)) ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 0.5, 1.0], trans: TransLinear, fmt: FmtAuto }
-                else buildContScale(effTrans, cellGet(lo), cellGet(hi), 0.05, 0.05, spec.xBreaks, spec.xFormat, cartXLim)
-            }
-        },
-    }
+        if (!cellGet(has)) ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 0.5, 1.0], trans: TransLinear, fmt: FmtAuto }
+        else buildContScale(effTrans, cellGet(lo), cellGet(hi), 0.05, 0.05, spec.xBreaks, spec.xFormat, cartXLim)
+      }
+    },
+  }
 }
 
 // ---- Y Scale Computation (Primary & Secondary Auto Y) ----
 
 def scanStackedColMax(
-    rows: Vec Int, xStrOpt: Option (MutArray String), yArr: Option (MutArray Float), isCount: Bool
+  rows: Vec Int, xStrOpt: Option (MutArray String), yArr: Option (MutArray Float), isCount: Bool
 ): (Float, Float) = {
-    let posMap = mapNew();
-    let negMap = mapNew();
-    let maxV = cellNew(0.0);
-    let minV = cellNew(0.0);
-    let n = vecLen(rows);
-    let i = cellNew(0);
-    while (cellGet(i) < n) {
-        let k = cellGet(i);
-        let r = vecGetOr(rows, k, 0);
-        let key = optArrStr(xStrOpt, r, "__all__");
-        let v = if (isCount) 1.0 else optArrFloat(yArr, r, nanVal());
-        if (isFinite(v)) {
-            if (v >= 0.0) {
-                let prev = match mapGet(posMap, key) { Some(p) -> p, None -> 0.0 };
-                let nxt = prev + v;
-                mapInsert(posMap, key, nxt);
-                if (nxt > cellGet(maxV)) cellSet(maxV, nxt) else ()
-            } else {
-                let prev = match mapGet(negMap, key) { Some(p) -> p, None -> 0.0 };
-                let nxt = prev + v;
-                mapInsert(negMap, key, nxt);
-                if (nxt < cellGet(minV)) cellSet(minV, nxt) else ()
-            }
-        } else ();
-        cellSet(i, k + 1)
-    };
-    (cellGet(minV), cellGet(maxV))
+  let posMap = mapNew();
+  let negMap = mapNew();
+  let maxV = cellNew(0.0);
+  let minV = cellNew(0.0);
+  let n = vecLen(rows);
+  let i = cellNew(0);
+  while (cellGet(i) < n) {
+    let k = cellGet(i);
+    let r = vecGetOr(rows, k, 0);
+    let key = optArrStr(xStrOpt, r, "__all__");
+    let v = if (isCount) 1.0 else optArrFloat(yArr, r, nanVal());
+    if (isFinite(v)) {
+      if (v >= 0.0) {
+        let prev = match mapGet(posMap, key) { Some(p) -> p, None -> 0.0 };
+        let nxt = prev + v;
+        mapInsert(posMap, key, nxt);
+        if (nxt > cellGet(maxV)) cellSet(maxV, nxt) else ()
+      } else {
+        let prev = match mapGet(negMap, key) { Some(p) -> p, None -> 0.0 };
+        let nxt = prev + v;
+        mapInsert(negMap, key, nxt);
+        if (nxt < cellGet(minV)) cellSet(minV, nxt) else ()
+      }
+    } else ();
+    cellSet(i, k + 1)
+  };
+  (cellGet(minV), cellGet(maxV))
 }
 
 verified def scanFloatColWithRowsBound(
-    tbl: PlotTable, rows: Vec Int, optName: Option String,
-    tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float
+  tbl: PlotTable, rows: Vec Int, optName: Option String,
+  tr: ScaleTransform, has: Cell Bool, lo: Cell Float, hi: Cell Float
 ): Void = match optName {
+  None -> (),
+  Some(yn) -> match colToFloats(tbl, yn) {
     None -> (),
-    Some(yn) -> match colToFloats(tbl, yn) {
-        None -> (),
-        Some(arr) -> {
-            let n = vecLen(rows);
-            let i = cellNew(0);
-            while (cellGet(i) < n) {
-                let k = cellGet(i);
-                let r = vecGetOr(rows, k, 0);
-                if (r < tbl.numRows) {
-                    updateWithTransformGuard(tr, has, lo, hi, safeArrFloat(arr, r, nanVal()))
-                } else ();
-                cellSet(i, k + 1)
-            }
-        },
+    Some(arr) -> {
+      let n = vecLen(rows);
+      let i = cellNew(0);
+      while (cellGet(i) < n) {
+        let k = cellGet(i);
+        let r = vecGetOr(rows, k, 0);
+        if (r < tbl.numRows) {
+          updateWithTransformGuard(tr, has, lo, hi, safeArrFloat(arr, r, nanVal()))
+        } else ();
+        cellSet(i, k + 1)
+      }
     },
+  },
 }
 
 def scanLayerYBoundsTarget(
-    spec: PlotSpec, layers: List Layer, flt: FacetFilter,
-    tr: ScaleTransform, targetSecY: Bool,
-    has: Cell Bool, lo: Cell Float, hi: Cell Float
+  spec: PlotSpec, layers: List Layer, flt: FacetFilter,
+  tr: ScaleTransform, targetSecY: Bool,
+  has: Cell Bool, lo: Cell Float, hi: Cell Float
 ): Void = match layers {
-    Nil -> (),
-    Cons(l, rest) -> {
-        if (l.style.useSecY == targetSecY) {
-            let tbl = match l.style.frame { Some(t) -> t, None -> spec.frame };
-            let rows = collectRowsForTable(tbl, flt);
-            let effAes = mergeAes(l.style.aes, spec.aes);
-            match l.kind {
-                GeomHist -> {
-                    match effAes.x {
-                        None -> (),
-                        Some(xn) -> match colToFloats(tbl, xn) {
-                            None -> (),
-                            Some(arr) -> {
-                                let (sub, n) = gatherFloatRows(arr, rows);
-                                let bins = computeHistogramBounds(sub, n, l.style.bins, l.style.histDensity, None, None);
-                                updateWithTransformGuard(tr, has, lo, hi, 0.0);
-                                let k = cellNew(0);
-                                while (cellGet(k) < vecLen(bins)) {
-                                    let idx = cellGet(k);
-                                    let b = vecGetOr(bins, idx, MkHistBin { x0: 0.0, x1: 0.0, count: 0.0 });
-                                    updateWithTransformGuard(tr, has, lo, hi, b.count);
-                                    cellSet(k, idx + 1)
-                                }
-                            },
-                        },
-                    }
-                },
-                GeomBar -> {
-                    let xStrOpt = match effAes.x { Some(xn) -> colToStrings(tbl, xn), None -> None };
-                    match l.style.position {
-                        PosFill -> {
-                            updateWithTransformGuard(tr, has, lo, hi, 0.0);
-                            updateWithTransformGuard(tr, has, lo, hi, 1.0)
-                        },
-                        PosDodge -> {
-                            // Count per (x, fill) pair
-                            let fCol = match effAes.fill { Some(c) -> Some(c), None -> effAes.color };
-                            let fStr = match fCol { Some(c) -> colToStrings(tbl, c), None -> None };
-                            let cmap = mapNew();
-                            let best = cellNew(0.0);
-                            let n = vecLen(rows);
-                            let i = cellNew(0);
-                            while (cellGet(i) < n) {
-                                let k = cellGet(i);
-                                let r = vecGetOr(rows, k, 0);
-                                let xk = optArrStr(xStrOpt, r, "__all__");
-                                let fk = optArrStr(fStr, r, "__all__");
-                                let key = xk + "\t" + fk;
-                                let nxt = (match mapGet(cmap, key) { Some(p) -> p, None -> 0.0 }) + 1.0;
-                                mapInsert(cmap, key, nxt);
-                                if (nxt > cellGet(best)) cellSet(best, nxt) else ();
-                                cellSet(i, k + 1)
-                            };
-                            updateWithTransformGuard(tr, has, lo, hi, 0.0);
-                            updateWithTransformGuard(tr, has, lo, hi, cellGet(best))
-                        },
-                        _ -> {
-                            let (_, mx) = scanStackedColMax(rows, xStrOpt, None, true);
-                            updateWithTransformGuard(tr, has, lo, hi, 0.0);
-                            updateWithTransformGuard(tr, has, lo, hi, mx)
-                        },
-                    }
-                },
-                GeomCol -> {
-                    match effAes.y {
-                        None -> (),
-                        Some(yn) -> {
-                            let yArrOpt = colToFloats(tbl, yn);
-                            match yArrOpt {
-                                None -> (),
-                                Some(_) -> match l.style.position {
-                                    PosFill -> {
-                                        updateWithTransformGuard(tr, has, lo, hi, 0.0);
-                                        updateWithTransformGuard(tr, has, lo, hi, 1.0)
-                                    },
-                                    PosStack -> {
-                                        let xStrOpt = match effAes.x { Some(xn) -> colToStrings(tbl, xn), None -> None };
-                                        let (mn, mx) = scanStackedColMax(rows, xStrOpt, yArrOpt, false);
-                                        updateWithTransformGuard(tr, has, lo, hi, mn);
-                                        updateWithTransformGuard(tr, has, lo, hi, mx)
-                                    },
-                                    _ -> scanFloatColWithRowsBound(tbl, rows, effAes.y, tr, has, lo, hi),
-                                },
-                            }
-                        },
-                    }
-                },
-                GeomArea -> {
-                    match effAes.y {
-                        None -> (),
-                        Some(yn) -> {
-                            let yArrOpt = colToFloats(tbl, yn);
-                            match yArrOpt {
-                                None -> (),
-                                Some(_) -> match l.style.position {
-                                    PosFill -> {
-                                        updateWithTransformGuard(tr, has, lo, hi, 0.0);
-                                        updateWithTransformGuard(tr, has, lo, hi, 1.0)
-                                    },
-                                    PosStack -> {
-                                        let xStrOpt = match effAes.x { Some(xn) -> colToStrings(tbl, xn), None -> None };
-                                        let (mn, mx) = scanStackedColMax(rows, xStrOpt, yArrOpt, false);
-                                        updateWithTransformGuard(tr, has, lo, hi, mn);
-                                        updateWithTransformGuard(tr, has, lo, hi, mx)
-                                    },
-                                    _ -> scanFloatColWithRowsBound(tbl, rows, effAes.y, tr, has, lo, hi),
-                                },
-                            }
-                        },
-                    }
-                },
-                GeomDensity -> {
-                    match effAes.x {
-                        None -> (),
-                        Some(xn) -> match colToFloats(tbl, xn) {
-                            None -> (),
-                            Some(arr) -> {
-                                let gCol = match effAes.group { Some(c) -> Some(c), None -> match effAes.color { Some(c) -> Some(c), None -> effAes.fill } };
-                                let gStr = match gCol { Some(c) -> colToStrings(tbl, c), None -> None };
-                                let groups = match gStr {
-                                    Some(ga) -> distinctStringsIndexed(ga, rows),
-                                    None -> { let v = vecNew(); vecPush(v, "__all__"); v },
-                                };
-                                updateWithTransformGuard(tr, has, lo, hi, 0.0);
-                                let gi = cellNew(0);
-                                while (cellGet(gi) < vecLen(groups)) {
-                                    let gn = vecGetOr(groups, cellGet(gi), "");
-                                    let vals = vecNew();
-                                    let i = cellNew(0);
-                                    while (cellGet(i) < vecLen(rows)) {
-                                        let k = cellGet(i);
-                                        let r = vecGetOr(rows, k, 0);
-                                        let ok = match gStr { Some(_) -> optArrStr(gStr, r, "") == gn, None -> true };
-                                        if (ok) vecPush(vals, safeArrFloat(arr, r, nanVal())) else ();
-                                        cellSet(i, k + 1)
-                                    };
-                                    let m0 = vecLen(vals);
-                                    let m = if (m0 <= 0) 0 else m0;
-                                    if (m >= 2) {
-                                        let sub = arrayNew(m, nanVal());
-                                        let k = cellNew(0);
-                                        while (cellGet(k) < m)
-                                            invariant 0 <= cellGet(k) && cellGet(k) <= m
-                                            decreases m - cellGet(k)
-                                        {
-                                            let idx = cellGet(k);
-                                            arraySet(sub, idx, vecGetOr(vals, idx, nanVal()));
-                                            cellSet(k, idx + 1)
-                                        };
-                                        let kde = computeKde(sub, m, 48, l.style.bwAdjust);
-                                        let k2 = cellNew(0);
-                                        while (cellGet(k2) < vecLen(kde)) {
-                                            let idx = cellGet(k2);
-                                            let pt = vecGetOr(kde, idx, MkDensityPt { x: 0.0, density: 0.0 });
-                                            updateWithTransformGuard(tr, has, lo, hi, pt.density);
-                                            cellSet(k2, idx + 1)
-                                        }
-                                    } else ();
-                                    cellSet(gi, cellGet(gi) + 1)
-                                }
-                            },
-                        },
-                    }
-                },
-                GeomEcdf -> {
+  Nil -> (),
+  Cons(l, rest) -> {
+    if (l.style.useSecY == targetSecY) {
+      let tbl = match l.style.frame { Some(t) -> t, None -> spec.frame };
+      let rows = collectRowsForTable(tbl, flt);
+      let effAes = mergeAes(l.style.aes, spec.aes);
+      match l.kind {
+        GeomHist -> {
+          match effAes.x {
+            None -> (),
+            Some(xn) -> match colToFloats(tbl, xn) {
+              None -> (),
+              Some(arr) -> {
+                let (sub, n) = gatherFloatRows(arr, rows);
+                let bins = computeHistogramBounds(sub, n, l.style.bins, l.style.histDensity, None, None);
+                updateWithTransformGuard(tr, has, lo, hi, 0.0);
+                let k = cellNew(0);
+                while (cellGet(k) < vecLen(bins)) {
+                  let idx = cellGet(k);
+                  let b = vecGetOr(bins, idx, MkHistBin { x0: 0.0, x1: 0.0, count: 0.0 });
+                  updateWithTransformGuard(tr, has, lo, hi, b.count);
+                  cellSet(k, idx + 1)
+                }
+              },
+            },
+          }
+        },
+        GeomBar -> {
+          let xStrOpt = match effAes.x { Some(xn) -> colToStrings(tbl, xn), None -> None };
+          match l.style.position {
+            PosFill -> {
+              updateWithTransformGuard(tr, has, lo, hi, 0.0);
+              updateWithTransformGuard(tr, has, lo, hi, 1.0)
+            },
+            PosDodge -> {
+              // Count per (x, fill) pair
+              let fCol = match effAes.fill { Some(c) -> Some(c), None -> effAes.color };
+              let fStr = match fCol { Some(c) -> colToStrings(tbl, c), None -> None };
+              let cmap = mapNew();
+              let best = cellNew(0.0);
+              let n = vecLen(rows);
+              let i = cellNew(0);
+              while (cellGet(i) < n) {
+                let k = cellGet(i);
+                let r = vecGetOr(rows, k, 0);
+                let xk = optArrStr(xStrOpt, r, "__all__");
+                let fk = optArrStr(fStr, r, "__all__");
+                let key = xk + "\t" + fk;
+                let nxt = (match mapGet(cmap, key) { Some(p) -> p, None -> 0.0 }) + 1.0;
+                mapInsert(cmap, key, nxt);
+                if (nxt > cellGet(best)) cellSet(best, nxt) else ();
+                cellSet(i, k + 1)
+              };
+              updateWithTransformGuard(tr, has, lo, hi, 0.0);
+              updateWithTransformGuard(tr, has, lo, hi, cellGet(best))
+            },
+            _ -> {
+              let (_, mx) = scanStackedColMax(rows, xStrOpt, None, true);
+              updateWithTransformGuard(tr, has, lo, hi, 0.0);
+              updateWithTransformGuard(tr, has, lo, hi, mx)
+            },
+          }
+        },
+        GeomCol -> {
+          match effAes.y {
+            None -> (),
+            Some(yn) -> {
+              let yArrOpt = colToFloats(tbl, yn);
+              match yArrOpt {
+                None -> (),
+                Some(_) -> match l.style.position {
+                  PosFill -> {
                     updateWithTransformGuard(tr, has, lo, hi, 0.0);
                     updateWithTransformGuard(tr, has, lo, hi, 1.0)
+                  },
+                  PosStack -> {
+                    let xStrOpt = match effAes.x { Some(xn) -> colToStrings(tbl, xn), None -> None };
+                    let (mn, mx) = scanStackedColMax(rows, xStrOpt, yArrOpt, false);
+                    updateWithTransformGuard(tr, has, lo, hi, mn);
+                    updateWithTransformGuard(tr, has, lo, hi, mx)
+                  },
+                  _ -> scanFloatColWithRowsBound(tbl, rows, effAes.y, tr, has, lo, hi),
                 },
-                GeomQq -> {
-                    let sampleCol = match effAes.y { Some(c) -> Some(c), None -> effAes.x };
-                    scanFloatColWithRowsBound(tbl, rows, sampleCol, tr, has, lo, hi)
+              }
+            },
+          }
+        },
+        GeomArea -> {
+          match effAes.y {
+            None -> (),
+            Some(yn) -> {
+              let yArrOpt = colToFloats(tbl, yn);
+              match yArrOpt {
+                None -> (),
+                Some(_) -> match l.style.position {
+                  PosFill -> {
+                    updateWithTransformGuard(tr, has, lo, hi, 0.0);
+                    updateWithTransformGuard(tr, has, lo, hi, 1.0)
+                  },
+                  PosStack -> {
+                    let xStrOpt = match effAes.x { Some(xn) -> colToStrings(tbl, xn), None -> None };
+                    let (mn, mx) = scanStackedColMax(rows, xStrOpt, yArrOpt, false);
+                    updateWithTransformGuard(tr, has, lo, hi, mn);
+                    updateWithTransformGuard(tr, has, lo, hi, mx)
+                  },
+                  _ -> scanFloatColWithRowsBound(tbl, rows, effAes.y, tr, has, lo, hi),
                 },
-                GeomCandlestick -> {
-                    scanFloatColWithRowsBound(tbl, rows, effAes.lowCol, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.highCol, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.openCol, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.closeCol, tr, has, lo, hi)
-                },
-                GeomOhlc -> {
-                    scanFloatColWithRowsBound(tbl, rows, effAes.lowCol, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.highCol, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.openCol, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.closeCol, tr, has, lo, hi)
-                },
-                GeomHline(yv) -> updateWithTransformGuard(tr, has, lo, hi, yv),
-                GeomAnnotate(ann) -> match ann {
-                    AnnotText { x: _, y, text: _ } -> updateWithTransformGuard(tr, has, lo, hi, y),
-                    AnnotRect { xmin: _, xmax: _, ymin, ymax } -> {
-                        updateWithTransformGuard(tr, has, lo, hi, ymin);
-                        updateWithTransformGuard(tr, has, lo, hi, ymax)
-                    },
-                    AnnotSegment { x: _, y, xend: _, yend, arrow: _ } -> {
-                        updateWithTransformGuard(tr, has, lo, hi, y);
-                        updateWithTransformGuard(tr, has, lo, hi, yend)
-                    },
-                },
-                _ -> {
-                    scanFloatColWithRowsBound(tbl, rows, effAes.y, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.ymin, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.ymax, tr, has, lo, hi);
-                    scanFloatColWithRowsBound(tbl, rows, effAes.yend, tr, has, lo, hi)
-                },
-            }
-        } else ();
-        scanLayerYBoundsTarget(spec, rest, flt, tr, targetSecY, has, lo, hi)
-    },
+              }
+            },
+          }
+        },
+        GeomDensity -> {
+          match effAes.x {
+            None -> (),
+            Some(xn) -> match colToFloats(tbl, xn) {
+              None -> (),
+              Some(arr) -> {
+                let gCol = match effAes.group { Some(c) -> Some(c), None -> match effAes.color { Some(c) -> Some(c), None -> effAes.fill } };
+                let gStr = match gCol { Some(c) -> colToStrings(tbl, c), None -> None };
+                let groups = match gStr {
+                  Some(ga) -> distinctStringsIndexed(ga, rows),
+                  None -> { let v = vecNew(); vecPush(v, "__all__"); v },
+                };
+                updateWithTransformGuard(tr, has, lo, hi, 0.0);
+                let gi = cellNew(0);
+                while (cellGet(gi) < vecLen(groups)) {
+                  let gn = vecGetOr(groups, cellGet(gi), "");
+                  let vals = vecNew();
+                  let i = cellNew(0);
+                  while (cellGet(i) < vecLen(rows)) {
+                    let k = cellGet(i);
+                    let r = vecGetOr(rows, k, 0);
+                    let ok = match gStr { Some(_) -> optArrStr(gStr, r, "") == gn, None -> true };
+                    if (ok) vecPush(vals, safeArrFloat(arr, r, nanVal())) else ();
+                    cellSet(i, k + 1)
+                  };
+                  let m0 = vecLen(vals);
+                  let m = if (m0 <= 0) 0 else m0;
+                  if (m >= 2) {
+                    let sub = arrayNew(m, nanVal());
+                    let k = cellNew(0);
+                    while (cellGet(k) < m)
+                      invariant 0 <= cellGet(k) && cellGet(k) <= m
+                      decreases m - cellGet(k)
+                    {
+                      let idx = cellGet(k);
+                      arraySet(sub, idx, vecGetOr(vals, idx, nanVal()));
+                      cellSet(k, idx + 1)
+                    };
+                    let kde = computeKde(sub, m, 48, l.style.bwAdjust);
+                    let k2 = cellNew(0);
+                    while (cellGet(k2) < vecLen(kde)) {
+                      let idx = cellGet(k2);
+                      let pt = vecGetOr(kde, idx, MkDensityPt { x: 0.0, density: 0.0 });
+                      updateWithTransformGuard(tr, has, lo, hi, pt.density);
+                      cellSet(k2, idx + 1)
+                    }
+                  } else ();
+                  cellSet(gi, cellGet(gi) + 1)
+                }
+              },
+            },
+          }
+        },
+        GeomEcdf -> {
+          updateWithTransformGuard(tr, has, lo, hi, 0.0);
+          updateWithTransformGuard(tr, has, lo, hi, 1.0)
+        },
+        GeomQq -> {
+          let sampleCol = match effAes.y { Some(c) -> Some(c), None -> effAes.x };
+          scanFloatColWithRowsBound(tbl, rows, sampleCol, tr, has, lo, hi)
+        },
+        GeomCandlestick -> {
+          scanFloatColWithRowsBound(tbl, rows, effAes.lowCol, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.highCol, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.openCol, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.closeCol, tr, has, lo, hi)
+        },
+        GeomOhlc -> {
+          scanFloatColWithRowsBound(tbl, rows, effAes.lowCol, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.highCol, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.openCol, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.closeCol, tr, has, lo, hi)
+        },
+        GeomHline(yv) -> updateWithTransformGuard(tr, has, lo, hi, yv),
+        GeomAnnotate(ann) -> match ann {
+          AnnotText { x: _, y, text: _ } -> updateWithTransformGuard(tr, has, lo, hi, y),
+          AnnotRect { xmin: _, xmax: _, ymin, ymax } -> {
+            updateWithTransformGuard(tr, has, lo, hi, ymin);
+            updateWithTransformGuard(tr, has, lo, hi, ymax)
+          },
+          AnnotSegment { x: _, y, xend: _, yend, arrow: _ } -> {
+            updateWithTransformGuard(tr, has, lo, hi, y);
+            updateWithTransformGuard(tr, has, lo, hi, yend)
+          },
+        },
+        _ -> {
+          scanFloatColWithRowsBound(tbl, rows, effAes.y, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.ymin, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.ymax, tr, has, lo, hi);
+          scanFloatColWithRowsBound(tbl, rows, effAes.yend, tr, has, lo, hi)
+        },
+      }
+    } else ();
+    scanLayerYBoundsTarget(spec, rest, flt, tr, targetSecY, has, lo, hi)
+  },
 }
 
 verified def firstYInfo(spec: PlotSpec): Option (PlotTable, String) =
-    firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.y)
+  firstAesCol(spec.layers, spec.frame, spec.aes, (a: Aes) -> a.y)
 
 pub def computeYScale(spec: PlotSpec, flt: FacetFilter): AxisScale = {
-    let cartYLim = match spec.coord {
-        CoordCartesian { flip: _, xLim: _, yLim, fixedRatio: _ } -> yLim,
-        _ -> None,
-    };
-    let isDiscY = if (layerHasHist(spec.layers) || layerHasBar(spec.layers) || layerHasDensity(spec.layers) || layerHasEcdf(spec.layers) || layerHasQq(spec.layers)) false
-        else match firstYInfo(spec) {
-            Some((tbl, yn)) -> !isNumericCol(tbl, yn),
-            None -> false,
-        };
-    if (isDiscY) {
-        match firstYInfo(spec) {
-            Some((tbl, yn)) -> match colToStrings(tbl, yn) {
-                Some(arr) -> ScaleDisc { cats: distinctStrings(arr, tbl.numRows) },
-                None -> ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 1.0], trans: TransLinear, fmt: FmtAuto },
-            },
-            None -> ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 1.0], trans: TransLinear, fmt: FmtAuto },
-        }
-    } else {
-        let has = cellNew(false);
-        let lo = cellNew(0.0);
-        let hi = cellNew(0.0);
-        scanLayerYBoundsTarget(spec, spec.layers, flt, spec.yTrans, false, has, lo, hi);
-        if (layerNeedsZeroY(spec.layers) && cellGet(has)) {
-            match spec.yTrans {
-                TransLog10 -> (),
-                _ -> updateRange(has, lo, hi, 0.0),
-            }
-        } else ();
-        match spec.yLim {
-            Some((a, b)) -> { cellSet(lo, a); cellSet(hi, b); cellSet(has, true) },
-            None -> (),
-        };
-        if (!cellGet(has)) {
-            ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 0.5, 1.0], trans: TransLinear, fmt: FmtAuto }
-        } else {
-            let padBot = if (layerNeedsZeroY(spec.layers) && cellGet(lo) == 0.0) 0.0 else 0.06;
-            let padTop = if (layerHasFillPos(spec.layers) && cellGet(hi) == 1.0) 0.02 else 0.06;
-            let yFmt = match spec.yFormat {
-                Some(f) -> Some(f),
-                None -> if (layerHasFillPos(spec.layers)) Some(FmtAuto) else None,
-            };
-            buildContScale(spec.yTrans, cellGet(lo), cellGet(hi), padBot, padTop, spec.yBreaks, yFmt, cartYLim)
-        }
+  let cartYLim = match spec.coord {
+    CoordCartesian { flip: _, xLim: _, yLim, fixedRatio: _ } -> yLim,
+    _ -> None,
+  };
+  let isDiscY = if (layerHasHist(spec.layers) || layerHasBar(spec.layers) || layerHasDensity(spec.layers) || layerHasEcdf(spec.layers) || layerHasQq(spec.layers)) false
+  else match firstYInfo(spec) {
+    Some((tbl, yn)) -> !isNumericCol(tbl, yn),
+    None -> false,
+  };
+  if (isDiscY) {
+    match firstYInfo(spec) {
+      Some((tbl, yn)) -> match colToStrings(tbl, yn) {
+        Some(arr) -> ScaleDisc { cats: distinctStrings(arr, tbl.numRows) },
+        None -> ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 1.0], trans: TransLinear, fmt: FmtAuto },
+      },
+      None -> ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 1.0], trans: TransLinear, fmt: FmtAuto },
     }
+  } else {
+    let has = cellNew(false);
+    let lo = cellNew(0.0);
+    let hi = cellNew(0.0);
+    scanLayerYBoundsTarget(spec, spec.layers, flt, spec.yTrans, false, has, lo, hi);
+    if (layerNeedsZeroY(spec.layers) && cellGet(has)) {
+      match spec.yTrans {
+        TransLog10 -> (),
+        _ -> updateRange(has, lo, hi, 0.0),
+      }
+    } else ();
+    match spec.yLim {
+      Some((a, b)) -> { cellSet(lo, a); cellSet(hi, b); cellSet(has, true) },
+      None -> (),
+    };
+    if (!cellGet(has)) {
+      ScaleCont { lo: 0.0, hi: 1.0, ticks: [0.0, 0.5, 1.0], trans: TransLinear, fmt: FmtAuto }
+    } else {
+      let padBot = if (layerNeedsZeroY(spec.layers) && cellGet(lo) == 0.0) 0.0 else 0.06;
+      let padTop = if (layerHasFillPos(spec.layers) && cellGet(hi) == 1.0) 0.02 else 0.06;
+      let yFmt = match spec.yFormat {
+        Some(f) -> Some(f),
+        None -> if (layerHasFillPos(spec.layers)) Some(FmtAuto) else None,
+      };
+      buildContScale(spec.yTrans, cellGet(lo), cellGet(hi), padBot, padTop, spec.yBreaks, yFmt, cartYLim)
+    }
+  }
 }
 
 /// Compute optional secondary Y axis scale (for `SecAxisAuto` or `SecAxisLinear`).
 pub def computeSecYScale(spec: PlotSpec, flt: FacetFilter, primY: AxisScale): Option AxisScale =
-    match spec.secY {
-        SecAxisNone -> None,
-        SecAxisLinear { scale, offset, label: _, fmt, color: _ } -> match primY {
-            ScaleCont { lo, hi, ticks: _, trans: TransLinear, fmt: _ } -> {
-                let sLo = lo * scale + offset;
-                let sHi = hi * scale + offset;
-                let a = if (sLo < sHi) sLo else sHi;
-                let b = if (sLo < sHi) sHi else sLo;
-                let ts = niceTicks(a, b, 5);
-                Some(ScaleCont { lo: sLo, hi: sHi, ticks: ts.ticks, trans: TransLinear, fmt: fmt })
-            },
-            _ -> None,
-        },
-        SecAxisAuto { label: _, fmt, color: _ } -> {
-            let has = cellNew(false);
-            let lo = cellNew(0.0);
-            let hi = cellNew(0.0);
-            scanLayerYBoundsTarget(spec, spec.layers, flt, TransLinear, true, has, lo, hi);
-            if (!cellGet(has)) None
-            else Some(buildContScale(TransLinear, cellGet(lo), cellGet(hi), 0.06, 0.06, None, Some(fmt), None))
-        },
-    }
+  match spec.secY {
+    SecAxisNone -> None,
+    SecAxisLinear { scale, offset, label: _, fmt, color: _ } -> match primY {
+      ScaleCont { lo, hi, ticks: _, trans: TransLinear, fmt: _ } -> {
+        let sLo = lo * scale + offset;
+        let sHi = hi * scale + offset;
+        let a = if (sLo < sHi) sLo else sHi;
+        let b = if (sLo < sHi) sHi else sLo;
+        let ts = niceTicks(a, b, 5);
+        Some(ScaleCont { lo: sLo, hi: sHi, ticks: ts.ticks, trans: TransLinear, fmt: fmt })
+      },
+      _ -> None,
+    },
+    SecAxisAuto { label: _, fmt, color: _ } -> {
+      let has = cellNew(false);
+      let lo = cellNew(0.0);
+      let hi = cellNew(0.0);
+      scanLayerYBoundsTarget(spec, spec.layers, flt, TransLinear, true, has, lo, hi);
+      if (!cellGet(has)) None
+      else Some(buildContScale(TransLinear, cellGet(lo), cellGet(hi), 0.06, 0.06, None, Some(fmt), None))
+    },
+  }

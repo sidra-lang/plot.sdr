@@ -22,72 +22,72 @@
 use std.option.{Option, Some, None}
 use std.result.Result
 use plot.table.{
-    PlotCol, PlotTable, PlotSource, toPlotTable,
-    emptyTable, tableFromCols, tableRowCount,
-    colFloat, colFloatList, colInt, colIntList, colStr, colStrList, colBool, colBoolList,
-    colTime, colTimeList, xyTable, xyArrays, seriesTable, catValTable,
-    epochFromYmd, epochFromYmdHms, nanVal, isNan, isInf, isFinite
+  PlotCol, PlotTable, PlotSource, toPlotTable,
+  emptyTable, tableFromCols, tableRowCount,
+  colFloat, colFloatList, colInt, colIntList, colStr, colStrList, colBool, colBoolList,
+  colTime, colTimeList, xyTable, xyArrays, seriesTable, catValTable,
+  epochFromYmd, epochFromYmdHms, nanVal, isNan, isInf, isFinite
 }
 use plot.color.{
-    Color, rgb, rgba, hex, withAlpha, transparent,
-    PaletteKind, PalOkabeIto, PalTableau10, PalSet2, PalPaired,
-    PalViridis, PalPlasma, PalInferno, PalDiverging, PalRdYlGn, PalGrayscale,
-    PalManual, PalCustomList, PalGradient, PalGradient2
+  Color, rgb, rgba, hex, withAlpha, transparent,
+  PaletteKind, PalOkabeIto, PalTableau10, PalSet2, PalPaired,
+  PalViridis, PalPlasma, PalInferno, PalDiverging, PalRdYlGn, PalGrayscale,
+  PalManual, PalCustomList, PalGradient, PalGradient2
 }
 use plot.scene.{
-    PlotScene, LineStyle, LineSolid, LineDashed, LineDotted, LineDotDash,
-    PointShape, ShapeCircle, ShapeSquare, ShapeTriangle, ShapeDiamond,
-    ShapeCross, ShapePlus, ShapeOpenCircle
+  PlotScene, LineStyle, LineSolid, LineDashed, LineDotted, LineDotDash,
+  PointShape, ShapeCircle, ShapeSquare, ShapeTriangle, ShapeDiamond,
+  ShapeCross, ShapePlus, ShapeOpenCircle
 }
 use plot.scale.{
-    ScaleTransform, TransLinear, TransLog10, TransSymlog, TransSqrt, TransReverse, TransTime,
-    TickFormat, FmtAuto, FmtFixed, FmtPercent, FmtCurrency, FmtSci, FmtCompact,
-    FmtDate, FmtMonth, FmtYear, FmtDateTime, FmtTime, FmtHm, FmtUnit
+  ScaleTransform, TransLinear, TransLog10, TransSymlog, TransSqrt, TransReverse, TransTime,
+  TickFormat, FmtAuto, FmtFixed, FmtPercent, FmtCurrency, FmtSci, FmtCompact,
+  FmtDate, FmtMonth, FmtYear, FmtDateTime, FmtTime, FmtHm, FmtUnit
 }
 use plot.theme.{
-    Theme, ThemeOpt, LegendPosition,
-    LegendRight, LegendLeft, LegendTop, LegendBottom, LegendNonePos,
-    OptLegendPos, OptShowGridMajor, OptShowGridMinor, OptAxisTextXAngle,
-    OptBgColor, OptPanelBgColor, OptPanelBorderColor,
-    OptTitleSize, OptSubtitleSize, OptAxisTitleSize, OptAxisTextSize, OptLegendTextSize,
-    OptPanelSpacing,
-    themeMinimal as mkThemeMinimal, themeGray as mkThemeGray,
-    themeBw as mkThemeBw, themeDark as mkThemeDark,
-    themeClassic as mkThemeClassic, themeVoid as mkThemeVoid
+  Theme, ThemeOpt, LegendPosition,
+  LegendRight, LegendLeft, LegendTop, LegendBottom, LegendNonePos,
+  OptLegendPos, OptShowGridMajor, OptShowGridMinor, OptAxisTextXAngle,
+  OptBgColor, OptPanelBgColor, OptPanelBorderColor,
+  OptTitleSize, OptSubtitleSize, OptAxisTitleSize, OptAxisTextSize, OptLegendTextSize,
+  OptPanelSpacing,
+  themeMinimal as mkThemeMinimal, themeGray as mkThemeGray,
+  themeBw as mkThemeBw, themeDark as mkThemeDark,
+  themeClassic as mkThemeClassic, themeVoid as mkThemeVoid
 }
 use plot.ast.{
-    AesAttr, AesX, AesY, AesYMin, AesYMax, AesXMin, AesXMax, AesXEnd, AesYEnd,
-    AesOpen, AesHigh, AesLow, AesClose,
-    AesColor, AesFill, AesSize, AesShape, AesLinetype, AesAlpha, AesGroup, AesLabel,
-    Aes, emptyAes, buildAes,
-    PositionKind, PosIdentity, PosStack, PosDodge, PosFill, PosJitter,
-    SmoothMethod, SmoothOls, SmoothLoess, SmoothRolling,
-    Annotation, AnnotText, AnnotRect, AnnotSegment,
-    GeomOpt, OptColor, OptFill, OptAlpha, OptSize, OptLineWidth, OptLineStyle, OptShape,
-    OptBins, OptHistDensity, OptBarWidth, OptPosition, OptSmoothMethod, OptSe, OptBwAdjust,
-    OptNudge, OptArrowHead, OptUpDownColors, OptSecY, OptAes, OptData,
-    buildLayerStyle, buildLayerStyleWithDefaultPos,
-    GeomKind, GeomPoint, GeomLine, GeomPath, GeomStep, GeomArea, GeomRibbon,
-    GeomCol, GeomBar, GeomHist, GeomBoxplot, GeomViolin, GeomDensity, GeomEcdf,
-    GeomRug, GeomQq, GeomTile, GeomRect, GeomErrorbar, GeomLinerange, GeomPointrange,
-    GeomSegment, GeomArrow, GeomHline, GeomVline, GeomAbline, GeomText, GeomLabel,
-    GeomSmooth, GeomCandlestick, GeomOhlc, GeomAnnotate,
-    Layer, MkLayer,
-    ColorScaleSpec, MkColorScale,
-    SecAxisSpec, SecAxisNone, SecAxisLinear, SecAxisAuto,
-    CoordSpec, CoordCartesian, CoordPolar,
-    FacetScale, FacetFixed, FacetFreeX, FacetFreeY, FacetFree,
-    FacetSpec, FacetWrap, FacetGrid,
-    LabelVal, LblAuto, LblSet, LblHidden,
-    Labels, MkLabels,
-    PlotPart, PartAes, PartLayer, PartScaleX, PartScaleY, PartXFormat, PartYFormat,
-    PartXBreaks, PartYBreaks, PartXLim, PartYLim,
-    PartCoord, PartCoordFlip, PartCoordFixed, PartCoordCartesian,
-    PartFacet, PartColorScale, PartFillScale, PartPaletteBoth, PartSizeRange,
-    PartSecYAxis, PartLabs, PartTheme, PartThemeOpts, PartShowLegend,
-    PartPatchAnnotation, PartCollectGuides,
-    Plot, SinglePlot, HStack, VStack,
-    makePlotSpec, applyPlotParts
+  AesAttr, AesX, AesY, AesYMin, AesYMax, AesXMin, AesXMax, AesXEnd, AesYEnd,
+  AesOpen, AesHigh, AesLow, AesClose,
+  AesColor, AesFill, AesSize, AesShape, AesLinetype, AesAlpha, AesGroup, AesLabel,
+  Aes, emptyAes, buildAes,
+  PositionKind, PosIdentity, PosStack, PosDodge, PosFill, PosJitter,
+  SmoothMethod, SmoothOls, SmoothLoess, SmoothRolling,
+  Annotation, AnnotText, AnnotRect, AnnotSegment,
+  GeomOpt, OptColor, OptFill, OptAlpha, OptSize, OptLineWidth, OptLineStyle, OptShape,
+  OptBins, OptHistDensity, OptBarWidth, OptPosition, OptSmoothMethod, OptSe, OptBwAdjust,
+  OptNudge, OptArrowHead, OptUpDownColors, OptSecY, OptAes, OptData,
+  buildLayerStyle, buildLayerStyleWithDefaultPos,
+  GeomKind, GeomPoint, GeomLine, GeomPath, GeomStep, GeomArea, GeomRibbon,
+  GeomCol, GeomBar, GeomHist, GeomBoxplot, GeomViolin, GeomDensity, GeomEcdf,
+  GeomRug, GeomQq, GeomTile, GeomRect, GeomErrorbar, GeomLinerange, GeomPointrange,
+  GeomSegment, GeomArrow, GeomHline, GeomVline, GeomAbline, GeomText, GeomLabel,
+  GeomSmooth, GeomCandlestick, GeomOhlc, GeomAnnotate,
+  Layer, MkLayer,
+  ColorScaleSpec, MkColorScale,
+  SecAxisSpec, SecAxisNone, SecAxisLinear, SecAxisAuto,
+  CoordSpec, CoordCartesian, CoordPolar,
+  FacetScale, FacetFixed, FacetFreeX, FacetFreeY, FacetFree,
+  FacetSpec, FacetWrap, FacetGrid,
+  LabelVal, LblAuto, LblSet, LblHidden,
+  Labels, MkLabels,
+  PlotPart, PartAes, PartLayer, PartScaleX, PartScaleY, PartXFormat, PartYFormat,
+  PartXBreaks, PartYBreaks, PartXLim, PartYLim,
+  PartCoord, PartCoordFlip, PartCoordFixed, PartCoordCartesian,
+  PartFacet, PartColorScale, PartFillScale, PartPaletteBoth, PartSizeRange,
+  PartSecYAxis, PartLabs, PartTheme, PartThemeOpts, PartShowLegend,
+  PartPatchAnnotation, PartCollectGuides,
+  Plot, SinglePlot, HStack, VStack,
+  makePlotSpec, applyPlotParts
 }
 use plot.render.renderPlot
 use plot.svg.{sceneToSvg, sceneSaveSvg}
@@ -97,38 +97,38 @@ use plot.png.{sceneSavePng, sceneSavePngScale}
 
 /// Style A entry point: `ggplot(src, aes([x("a"), y("b")])) + geomPoint([]) + ...`
 pub verified def (PlotSource d) => ggplot(src: d, a: PlotPart): Plot =
-    applyPlotParts(SinglePlot(makePlotSpec(toPlotTable(src), emptyAes())), [a])
+  applyPlotParts(SinglePlot(makePlotSpec(toPlotTable(src), emptyAes())), [a])
 
 /// Style A without initial aesthetics: `ggplotData(src) + aes([...]) + ...`
 pub verified def (PlotSource d) => ggplotData(src: d): Plot =
-    SinglePlot(makePlotSpec(toPlotTable(src), emptyAes()))
+  SinglePlot(makePlotSpec(toPlotTable(src), emptyAes()))
 
 /// Style B declarative list entry point: `plot(src, [aes([...]), geomLine([...]), themeMinimal()])`
 pub verified def (PlotSource d) => plot(src: d, parts: List PlotPart): Plot =
-    applyPlotParts(SinglePlot(makePlotSpec(toPlotTable(src), emptyAes())), parts)
+  applyPlotParts(SinglePlot(makePlotSpec(toPlotTable(src), emptyAes())), parts)
 
 // ---- Patchwork Composition Helpers (plus `|` and `/`) ----
 
 pub verified def hstack(plots: List Plot): Plot = HStack {
-    plots: plots, weights: None, collectGuides: false,
-    title: None, subtitle: None, caption: None,
+  plots: plots, weights: None, collectGuides: false,
+  title: None, subtitle: None, caption: None,
 }
 
 pub verified def vstack(plots: List Plot): Plot = VStack {
-    plots: plots, weights: None, collectGuides: false,
-    title: None, subtitle: None, caption: None,
+  plots: plots, weights: None, collectGuides: false,
+  title: None, subtitle: None, caption: None,
 }
 
 /// Horizontal stack with custom relative column widths (e.g. `[2.0, 1.0]`).
 pub verified def hstackWidths(plots: List Plot, widths: List Float): Plot = HStack {
-    plots: plots, weights: Some(widths), collectGuides: false,
-    title: None, subtitle: None, caption: None,
+  plots: plots, weights: Some(widths), collectGuides: false,
+  title: None, subtitle: None, caption: None,
 }
 
 /// Vertical stack with custom relative row heights (e.g. `[3.0, 1.0]`).
 pub verified def vstackHeights(plots: List Plot, heights: List Float): Plot = VStack {
-    plots: plots, weights: Some(heights), collectGuides: false,
-    title: None, subtitle: None, caption: None,
+  plots: plots, weights: Some(heights), collectGuides: false,
+  title: None, subtitle: None, caption: None,
 }
 
 /// Collect shared legends at the patchwork level and hide redundant child legends.
@@ -136,9 +136,9 @@ pub verified def collectGuides(): PlotPart = PartCollectGuides(true)
 
 /// Attach a super-title, super-subtitle, and/or super-caption to a patchwork composite.
 pub verified def plotAnnotation(t: String, st: String, cap: String): PlotPart = PartPatchAnnotation(
-    if (strLen(t) > 0) Some(t) else None,
-    if (strLen(st) > 0) Some(st) else None,
-    if (strLen(cap) > 0) Some(cap) else None,
+  if (strLen(t) > 0) Some(t) else None,
+  if (strLen(st) > 0) Some(st) else None,
+  if (strLen(cap) > 0) Some(cap) else None,
 )
 
 // ---- Aesthetic Mapping Constructors ----
@@ -239,16 +239,16 @@ pub verified def geomOhlc(opts: List GeomOpt): PlotPart = PartLayer(MkLayer { ki
 // ---- Standalone Data-Free Annotations ----
 
 pub verified def annotateText(xv: Float, yv: Float, txt: String, opts: List GeomOpt): PlotPart =
-    PartLayer(MkLayer { kind: GeomAnnotate(AnnotText { x: xv, y: yv, text: txt }), style: buildLayerStyle(opts) })
+  PartLayer(MkLayer { kind: GeomAnnotate(AnnotText { x: xv, y: yv, text: txt }), style: buildLayerStyle(opts) })
 
 pub verified def annotateRect(x0: Float, x1: Float, y0: Float, y1: Float, opts: List GeomOpt): PlotPart =
-    PartLayer(MkLayer { kind: GeomAnnotate(AnnotRect { xmin: x0, xmax: x1, ymin: y0, ymax: y1 }), style: buildLayerStyle(opts) })
+  PartLayer(MkLayer { kind: GeomAnnotate(AnnotRect { xmin: x0, xmax: x1, ymin: y0, ymax: y1 }), style: buildLayerStyle(opts) })
 
 pub verified def annotateSegment(x0: Float, y0: Float, x1: Float, y1: Float, opts: List GeomOpt): PlotPart =
-    PartLayer(MkLayer { kind: GeomAnnotate(AnnotSegment { x: x0, y: y0, xend: x1, yend: y1, arrow: false }), style: buildLayerStyle(opts) })
+  PartLayer(MkLayer { kind: GeomAnnotate(AnnotSegment { x: x0, y: y0, xend: x1, yend: y1, arrow: false }), style: buildLayerStyle(opts) })
 
 pub verified def annotateArrow(x0: Float, y0: Float, x1: Float, y1: Float, opts: List GeomOpt): PlotPart =
-    PartLayer(MkLayer { kind: GeomAnnotate(AnnotSegment { x: x0, y: y0, xend: x1, yend: y1, arrow: true }), style: buildLayerStyle(opts) })
+  PartLayer(MkLayer { kind: GeomAnnotate(AnnotSegment { x: x0, y: y0, xend: x1, yend: y1, arrow: true }), style: buildLayerStyle(opts) })
 
 // ---- Scales, Transforms, Formatters, Breaks, Secondary Axis ----
 
@@ -281,15 +281,15 @@ pub verified def scaleSizeRange(rMin: Float, rMax: Float): PlotPart = PartSizeRa
 
 /// Linear secondary Y axis: `secY = primaryY * scale + offset`.
 pub verified def secYAxisLinear(scale: Float, offset: Float, lbl: String, fmt: TickFormat): PlotPart =
-    PartSecYAxis(SecAxisLinear { scale: scale, offset: offset, label: lbl, fmt: fmt, color: None })
+  PartSecYAxis(SecAxisLinear { scale: scale, offset: offset, label: lbl, fmt: fmt, color: None })
 
 /// Auto-scaled secondary Y axis for layers tagged with `onSecY()`.
 pub verified def secYAxisAuto(lbl: String, fmt: TickFormat): PlotPart =
-    PartSecYAxis(SecAxisAuto { label: lbl, fmt: fmt, color: None })
+  PartSecYAxis(SecAxisAuto { label: lbl, fmt: fmt, color: None })
 
 /// Auto-scaled secondary Y axis with explicit accent color.
 pub verified def secYAxisAutoColored(lbl: String, fmt: TickFormat, hexCol: String): PlotPart =
-    PartSecYAxis(SecAxisAuto { label: lbl, fmt: fmt, color: Some(hex(hexCol)) })
+  PartSecYAxis(SecAxisAuto { label: lbl, fmt: fmt, color: Some(hex(hexCol)) })
 
 // ---- Coordinates ----
 
@@ -299,25 +299,25 @@ pub verified def coordFixed(ratio: Float): PlotPart = PartCoordFixed(ratio)
 pub verified def coordCartesian(xl: Option (Float, Float), yl: Option (Float, Float)): PlotPart = PartCoordCartesian(xl, yl)
 /// Polar coordinates (`thetaY = true` for pie/donut; `innerRadius` in `[0, 0.85]`).
 pub verified def coordPolar(thetaY: Bool, innerRadius: Float, startAngleDeg: Float): PlotPart =
-    PartCoord(CoordPolar { thetaY: thetaY, innerRadius: innerRadius, startAngle: startAngleDeg })
+  PartCoord(CoordPolar { thetaY: thetaY, innerRadius: innerRadius, startAngle: startAngleDeg })
 pub verified def coordPie(): PlotPart = PartCoord(CoordPolar { thetaY: true, innerRadius: 0.0, startAngle: 0.0 })
 pub verified def coordDonut(innerRadius: Float): PlotPart = PartCoord(CoordPolar { thetaY: true, innerRadius: innerRadius, startAngle: 0.0 })
 
 // ---- Facets ----
 
 pub verified def facetWrap(col: String, ncol: Int): PlotPart =
-    PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFixed })
+  PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFixed })
 pub verified def facetWrapFreeX(col: String, ncol: Int): PlotPart =
-    PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFreeX })
+  PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFreeX })
 pub verified def facetWrapFreeY(col: String, ncol: Int): PlotPart =
-    PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFreeY })
+  PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFreeY })
 pub verified def facetWrapFree(col: String, ncol: Int): PlotPart =
-    PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFree })
+  PartFacet(FacetWrap { col: col, ncol: ncol, scales: FacetFree })
 
 pub verified def facetGrid(rowCol: String, colCol: String): PlotPart =
-    PartFacet(FacetGrid { rowCol: rowCol, colCol: colCol, scales: FacetFixed })
+  PartFacet(FacetGrid { rowCol: rowCol, colCol: colCol, scales: FacetFixed })
 pub verified def facetGridFree(rowCol: String, colCol: String, scales: FacetScale): PlotPart =
-    PartFacet(FacetGrid { rowCol: rowCol, colCol: colCol, scales: scales })
+  PartFacet(FacetGrid { rowCol: rowCol, colCol: colCol, scales: scales })
 
 // ---- Color & Fill Scales (Independent!) ----
 
@@ -330,9 +330,9 @@ pub verified def scaleColorPlasma(): PlotPart = PartColorScale(MkColorScale { pa
 pub verified def scaleColorManual(pairs: List (String, Color)): PlotPart = PartColorScale(MkColorScale { palette: PalManual(pairs), limits: None, midpoint: None, title: None })
 pub verified def scaleColorList(cs: List Color): PlotPart = PartColorScale(MkColorScale { palette: PalCustomList(cs), limits: None, midpoint: None, title: None })
 pub verified def scaleColorGradient(loHex: String, hiHex: String): PlotPart =
-    PartColorScale(MkColorScale { palette: PalGradient(hex(loHex), hex(hiHex)), limits: None, midpoint: None, title: None })
+  PartColorScale(MkColorScale { palette: PalGradient(hex(loHex), hex(hiHex)), limits: None, midpoint: None, title: None })
 pub verified def scaleColorGradient2(loHex: String, midHex: String, hiHex: String, midpoint: Float): PlotPart =
-    PartColorScale(MkColorScale { palette: PalGradient2(hex(loHex), hex(midHex), hex(hiHex)), limits: None, midpoint: Some(midpoint), title: None })
+  PartColorScale(MkColorScale { palette: PalGradient2(hex(loHex), hex(midHex), hex(hiHex)), limits: None, midpoint: Some(midpoint), title: None })
 
 pub verified def scaleFillOkabeIto(): PlotPart = PartFillScale(MkColorScale { palette: PalOkabeIto, limits: None, midpoint: None, title: None })
 pub verified def scaleFillTableau10(): PlotPart = PartFillScale(MkColorScale { palette: PalTableau10, limits: None, midpoint: None, title: None })
@@ -342,40 +342,40 @@ pub verified def scaleFillPlasma(): PlotPart = PartFillScale(MkColorScale { pale
 pub verified def scaleFillInferno(): PlotPart = PartFillScale(MkColorScale { palette: PalInferno, limits: None, midpoint: None, title: None })
 pub verified def scaleFillDiverging(): PlotPart = PartFillScale(MkColorScale { palette: PalDiverging, limits: None, midpoint: None, title: None })
 pub verified def scaleFillDivergingMid(midpoint: Float, lo: Float, hi: Float): PlotPart =
-    PartFillScale(MkColorScale { palette: PalDiverging, limits: Some((lo, hi)), midpoint: Some(midpoint), title: None })
+  PartFillScale(MkColorScale { palette: PalDiverging, limits: Some((lo, hi)), midpoint: Some(midpoint), title: None })
 pub verified def scaleFillRdYlGn(): PlotPart = PartFillScale(MkColorScale { palette: PalRdYlGn, limits: None, midpoint: None, title: None })
 pub verified def scaleFillGrayscale(): PlotPart = PartFillScale(MkColorScale { palette: PalGrayscale, limits: None, midpoint: None, title: None })
 pub verified def scaleFillManual(pairs: List (String, Color)): PlotPart = PartFillScale(MkColorScale { palette: PalManual(pairs), limits: None, midpoint: None, title: None })
 pub verified def scaleFillGradient(loHex: String, hiHex: String): PlotPart =
-    PartFillScale(MkColorScale { palette: PalGradient(hex(loHex), hex(hiHex)), limits: None, midpoint: None, title: None })
+  PartFillScale(MkColorScale { palette: PalGradient(hex(loHex), hex(hiHex)), limits: None, midpoint: None, title: None })
 pub verified def scaleFillGradient2(loHex: String, midHex: String, hiHex: String, midpoint: Float): PlotPart =
-    PartFillScale(MkColorScale { palette: PalGradient2(hex(loHex), hex(midHex), hex(hiHex)), limits: None, midpoint: Some(midpoint), title: None })
+  PartFillScale(MkColorScale { palette: PalGradient2(hex(loHex), hex(midHex), hex(hiHex)), limits: None, midpoint: Some(midpoint), title: None })
 
 // ---- Labels & Themes ----
 
 /// Set title, x-axis label, and y-axis label. Passing `""` for x/y explicitly hides that axis label.
 pub verified def labs(t: String, xLab: String, yLab: String): PlotPart =
-    PartLabs(MkLabels {
-        title: if (strLen(t) > 0) Some(t) else None,
-        subtitle: None,
-        caption: None,
-        xLabel: if (strLen(xLab) > 0) LblSet(xLab) else LblHidden,
-        yLabel: if (strLen(yLab) > 0) LblSet(yLab) else LblHidden,
-        legendTitle: None,
-    })
+  PartLabs(MkLabels {
+    title: if (strLen(t) > 0) Some(t) else None,
+    subtitle: None,
+    caption: None,
+    xLabel: if (strLen(xLab) > 0) LblSet(xLab) else LblHidden,
+    yLabel: if (strLen(yLab) > 0) LblSet(yLab) else LblHidden,
+    legendTitle: None,
+  })
 
 pub verified def title(t: String): PlotPart =
-    PartLabs(MkLabels { title: Some(t), subtitle: None, caption: None, xLabel: LblAuto, yLabel: LblAuto, legendTitle: None })
+  PartLabs(MkLabels { title: Some(t), subtitle: None, caption: None, xLabel: LblAuto, yLabel: LblAuto, legendTitle: None })
 pub verified def subtitle(st: String): PlotPart =
-    PartLabs(MkLabels { title: None, subtitle: Some(st), caption: None, xLabel: LblAuto, yLabel: LblAuto, legendTitle: None })
+  PartLabs(MkLabels { title: None, subtitle: Some(st), caption: None, xLabel: LblAuto, yLabel: LblAuto, legendTitle: None })
 pub verified def caption(c: String): PlotPart =
-    PartLabs(MkLabels { title: None, subtitle: None, caption: Some(c), xLabel: LblAuto, yLabel: LblAuto, legendTitle: None })
+  PartLabs(MkLabels { title: None, subtitle: None, caption: Some(c), xLabel: LblAuto, yLabel: LblAuto, legendTitle: None })
 pub verified def xlab(xl: String): PlotPart =
-    PartLabs(MkLabels { title: None, subtitle: None, caption: None, xLabel: if (strLen(xl) > 0) LblSet(xl) else LblHidden, yLabel: LblAuto, legendTitle: None })
+  PartLabs(MkLabels { title: None, subtitle: None, caption: None, xLabel: if (strLen(xl) > 0) LblSet(xl) else LblHidden, yLabel: LblAuto, legendTitle: None })
 pub verified def ylab(yl: String): PlotPart =
-    PartLabs(MkLabels { title: None, subtitle: None, caption: None, xLabel: LblAuto, yLabel: if (strLen(yl) > 0) LblSet(yl) else LblHidden, legendTitle: None })
+  PartLabs(MkLabels { title: None, subtitle: None, caption: None, xLabel: LblAuto, yLabel: if (strLen(yl) > 0) LblSet(yl) else LblHidden, legendTitle: None })
 pub verified def legendTitle(lt: String): PlotPart =
-    PartLabs(MkLabels { title: None, subtitle: None, caption: None, xLabel: LblAuto, yLabel: LblAuto, legendTitle: Some(lt) })
+  PartLabs(MkLabels { title: None, subtitle: None, caption: None, xLabel: LblAuto, yLabel: LblAuto, legendTitle: Some(lt) })
 
 pub verified def noLegend(): PlotPart = PartShowLegend(false)
 pub verified def legendPosition(pos: LegendPosition): PlotPart = PartThemeOpts([OptLegendPos(pos)])
@@ -397,16 +397,16 @@ pub verified def withTheme(th: Theme): PlotPart = PartTheme(th)
 // ---- Rendering & Export (Scene IR + SVG + PNG) ----
 
 pub def toScene(p: Plot, width: Int, height: Int): PlotScene =
-    renderPlot(p, intToFloat(width), intToFloat(height))
+  renderPlot(p, intToFloat(width), intToFloat(height))
 
 pub def toSvg(p: Plot, width: Int, height: Int): String =
-    sceneToSvg(toScene(p, width, height))
+  sceneToSvg(toScene(p, width, height))
 
 pub def saveSvg(p: Plot, width: Int, height: Int, path: String): Result Void String =
-    sceneSaveSvg(toScene(p, width, height), path)
+  sceneSaveSvg(toScene(p, width, height), path)
 
 pub def savePng(p: Plot, width: Int, height: Int, path: String): Result Void String =
-    sceneSavePng(toScene(p, width, height), path)
+  sceneSavePng(toScene(p, width, height), path)
 
 pub def savePngScale(p: Plot, width: Int, height: Int, scale: Float, path: String): Result Void String =
-    sceneSavePngScale(toScene(p, width, height), path, scale)
+  sceneSavePngScale(toScene(p, width, height), path, scale)
