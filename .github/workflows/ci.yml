@@ -83,6 +83,7 @@ jobs:
         run: |
           clang -std=c99 -O2 -Wall -Wextra -Werror -c native/plot_png_software.c -o /tmp/plot_png_sw.o
           rm -f /tmp/plot_png_sw.o
+          sidra fmt --check
           sidra check
           sidra verify
           sidra verify --pkg plot=src --src-root src tests/spec.sdr
@@ -189,6 +190,7 @@ jobs:
         run: |
           clang -std=c99 -O2 -Wall -Wextra -Werror -c native/plot_png_software.c -o /tmp/plot_png_sw.o
           rm -f /tmp/plot_png_sw.o
+          sidra fmt --check
           sidra check
           sidra verify
           sidra verify --pkg plot=src --src-root src tests/spec.sdr
